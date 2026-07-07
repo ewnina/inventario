@@ -31,6 +31,10 @@ stages:
         versionSpec: $(nodeVersion)
       displayName: 'Install Node.js'
 
+    - task: npmAuthenticate@0
+      inputs:
+      workingFile: .npmrc
+
     - script: |
         npm.cmd ci
       displayName: 'Install Dependencies'
