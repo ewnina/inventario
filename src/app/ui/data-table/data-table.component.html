@@ -105,8 +105,27 @@
           <tr class="hover:bg-gray-50 transition-colors cursor-pointer"
               (click)="rowClick.emit(row)">
             @for (col of columns; track col.key) {
+
+
+
               <td class="px-5 py-3.5 text-gray-700 whitespace-nowrap truncate max-w-xs {{ getAlignClasses(col.align) }}">
-                {{ row[col.key] ?? '-' }}
+                 <!-- NUEVO: Detecta si el dato es booleano y pinta un Badge -->
+                @if (typeof row[col.key] === 'boolean') {
+                  @if (row[col.key]) {
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700">
+                      <app-icon name="shield-check" size="xs" />
+                      Sí
+                    </span>
+                  } @else {
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700">
+                      <app-icon name="x-mark" size="xs" />
+                      No
+                    </span>
+                  }
+                } @else {
+                  <!-- Renderizado normal para strings, numbers, etc. -->
+                  {{ row[col.key] ?? '-' }}
+                }
               </td>
             }
        
@@ -117,18 +136,18 @@
                 <!-- stopPropagation evita que se abra el formulario al hacer click en los botones -->
                 <div class="flex items-center justify-center gap-1" (click)="$event.stopPropagation()">
                   @if (actions().view) {
-                    <button (click)="view.emit(row)" class="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors" title="Ver">
+                    <button (click)="view.emit(row)" class="p-1.5 rounded-lg cursor-pointer text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors" title="Ver">
                       <app-icon name="eye" size="sm" />
                     </button>
                   }
                   @if (actions().edit) {
-                    <button (click)="edit.emit(row)" class="p-1.5 rounded-lg text-gray-400 hover:text-yellow-600 hover:bg-yellow-50 transition-colors" title="Editar">
+                    <button (click)="edit.emit(row)" class="p-1.5 rounded-lg cursor-pointer text-gray-400 hover:text-yellow-600 hover:bg-yellow-50 transition-colors" title="Editar">
                       <app-icon name="pencil" size="sm" />
                     </button>
                   }
                   @if (actions().deactivate) {
-                    <button (click)="deactivate.emit(row)" class="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors" title="Desactivar">
-                      <app-icon name="bell" size="sm" />
+                    <button (click)="deactivate.emit(row)" class="p-1.5 rounded-lg cursor-pointer text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors" title="Desactivar">
+                      <app-icon name="trash" size="sm" />
                     </button>
                   }
                 </div>

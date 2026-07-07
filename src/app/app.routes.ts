@@ -27,6 +27,26 @@ export const routes: Routes = [
     path: 'locations',
     loadComponent: () => import('./layout/pages/locations/locations-list.component').then(m => m.LocationsListComponent)
   },
+
+  {
+    path: 'assettypes',
+    loadComponent: () => import('./layout/pages/asset-types/asset-types-list.component').then(m => m.AssetTypesListComponent)
+  },
+
+  
+  {
+    path: 'vendors',
+    loadComponent: () => import('./layout/pages/vendors/vendors-list.component').then(m => m.VendorsListComponent)
+  },
+
+   {
+    path: 'asvensettypes',
+    loadComponent: () => import('./layout/pages/asset-types/asset-types-list.component').then(m => m.AssetTypesListComponent)
+  },
+  {
+    path: 'parentorgs',
+    loadComponent: () => import('./layout/pages/parent-orgs/parent-orgs-list.component').then(m => m.ParentOrgsListComponent)
+  },
   {
     path: 'models',
     loadComponent: () => import('./layout/pages/models/models-list.component').then(m => m.ModelsListComponent)

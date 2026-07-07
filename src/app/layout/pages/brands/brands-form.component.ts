@@ -53,7 +53,7 @@ export class BrandsFormComponent {
 
   async onSubmit(): Promise<void> {
 
-    alert('sdfdfd')
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;

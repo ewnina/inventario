@@ -65,5 +65,23 @@ export const API_CONFIG = {
     update: (id: number | string) => `${environment.apiBaseUrl}/departments/${id}`,
     deactivate: (id: number | string) => `${environment.apiBaseUrl}/departments/${id}/deactivate`,
     delete: (id: number | string) => `${environment.apiBaseUrl}/departments/${id}`
-  }
+  },
+  assetTypes: {
+  getAll: `${environment.apiBaseUrl}/asset-types`,
+  getAllFlat: `${environment.apiBaseUrl}/asset-types/all`,
+  create: `${environment.apiBaseUrl}/asset-types`,
+  getById: (id: number | string) => `${environment.apiBaseUrl}/asset-types/${id}`,
+  update: (id: number | string) => `${environment.apiBaseUrl}/asset-types/${id}`,
+  deactivate: (id: number | string) => `${environment.apiBaseUrl}/asset-types/${id}/deactivate`,
+  delete: (id: number | string) => `${environment.apiBaseUrl}/asset-types/${id}`
+},
+vendors: {
+  getAll: `${environment.apiBaseUrl}/vendors`,
+  getAllFlat: `${environment.apiBaseUrl}/vendors/all`,
+  create: `${environment.apiBaseUrl}/vendors`,
+  getById: (id: number | string) => `${environment.apiBaseUrl}/vendors/${id}`,
+  update: (id: number | string) => `${environment.apiBaseUrl}/vendors/${id}`,
+  deactivate: (id: number | string) => `${environment.apiBaseUrl}/vendors/${id}/deactivate`,
+  delete: (id: number | string) => `${environment.apiBaseUrl}/vendors/${id}`
+}
 };

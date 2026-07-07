@@ -6,7 +6,7 @@ import { API_CONFIG } from '../config/api.config';
 
 
 @Injectable({ providedIn: 'root' })
-export class ParentOrgService {
+export class ParentOrgsService {
   private http = inject(HttpClient);
 
   parentOrgs = signal<ParentOrg[]>([]);
