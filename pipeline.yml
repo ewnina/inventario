@@ -33,7 +33,7 @@ stages:
 
     - task: npmAuthenticate@0
       inputs:
-      workingFile: .npmrc
+        workingFile: .npmrc
 
     - script: |
         npm.cmd ci
