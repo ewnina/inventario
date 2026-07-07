@@ -1,0 +1,124 @@
+<header class="sticky top-0 z-30 bg-white shadow-sm border-b border-gray-200">
+
+  <div class="flex items-center justify-between h-16 px-4">
+
+    <!-- Left side -->
+    <div class="flex items-center gap-3">
+
+      <!-- Sidebar toggle (mobile) -->
+      <button (click)="toggleSidebar()"
+        class="p-2 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors">
+        <app-icon name="menu" />
+      </button>
+
+      <!-- Breadcrumb -->
+      <nav class="hidden sm:flex items-center gap-2 text-sm">
+        <a href="#" class="text-gray-500 hover:text-gray-700 transition-colors">Home</a>
+        <span class="text-gray-400">/</span>
+        <span class="text-gray-800 font-medium">Dashboard</span>
+      </nav>
+    </div>
+
+    <!-- Right side -->
+    <div class="flex items-center gap-1 sm:gap-2">
+
+      <!-- Mobile search toggle -->
+      <button (click)="toggleMobileSearch()"
+        class="sm:hidden p-2 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors">
+        <app-icon name="magnifying-glass" />
+      </button>
+
+      <!-- Desktop search -->
+      <div class="hidden sm:flex items-center">
+        <div class="relative">
+          <app-icon name="magnifying-glass" size="sm"
+            class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+          <input type="text" placeholder="Search..."
+            class="w-48 lg:w-64 pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" />
+        </div>
+      </div>
+
+
+
+
+      <!-- User profile dropdown -->
+      <div class="relative">
+        <button (click)="toggleUserMenu($event)"
+          class="flex items-center gap-2 p-1.5 pr-3 rounded-lg hover:bg-gray-100 transition-colors">
+          <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
+            <span class="text-white text-xs font-bold">{{ userInitials() }}</span>
+          </div>
+          <!-- UPDATED: Use displayName -->
+          <span class="hidden md:block text-sm font-medium text-gray-700">{{ user()?.displayName || 'User' }}</span>
+          <app-icon name="chevron-down" size="xs" class="hidden md:block text-gray-400" />
+        </button>
+
+        @if (showUserMenu()) {
+        <div (click)="$event.stopPropagation()"
+          class="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+
+          <!-- User info header -->
+          <div class="px-4 py-3 bg-gray-50 border-b border-gray-200">
+            <!-- UPDATED: displayName and username -->
+            <p class="text-sm font-semibold text-gray-800">{{ user()?.displayName || 'User' }}</p>
+            <p class="text-xs text-gray-500 mt-0.5">@{{ user()?.username || '' }}</p>
+
+            <!-- UPDATED: Show roles as badges -->
+            @if (user()?.roles && user()!.roles.length > 0) {
+            <div class="flex flex-wrap gap-1 mt-2">
+              @for (role of user()!.roles; track role) {
+              <span class="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs font-medium rounded-full capitalize">
+                {{ role }}
+              </span>
+              }
+            </div>
+            }
+          </div>
+
+          <!-- Menu items -->
+          <div class="py-1 divide-y divide-gray-100">
+            <a href="#"
+              class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
+              <app-icon name="user" size="sm" class="text-gray-400" />
+              <span>Profile</span>
+            </a>
+            <a href="#"
+              class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
+              <app-icon name="cog" size="sm" class="text-gray-400" />
+              <span>Settings</span>
+            </a>
+            <a href="#"
+              class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
+              <app-icon name="envelope" size="sm" class="text-gray-400" />
+              <span>Messages</span>
+              <span class="ml-auto px-1.5 py-0.5 bg-red-500 text-white text-xs font-bold rounded-full">3</span>
+            </a>
+          </div>
+
+          <!-- Logout -->
+          <div class="border-t border-gray-200 py-1">
+            <button (click)="handleLogout()"
+              class="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors text-left">
+              <app-icon name="arrow-right-on-rectangle" size="sm" />
+              <span>Sign out</span>
+            </button>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+  </div>
+
+   <!-- Mobile search bar -->
+  @if (showMobileSearch()) {
+    <div class="px-4 pb-3 sm:hidden">
+      <div class="relative">
+        <app-icon name="magnifying-glass" size="sm"
+                  class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+        <input type="text" placeholder="Search..." autofocus
+               class="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+      </div>
+    </div>
+  }
+</header>
+

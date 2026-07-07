@@ -1,0 +1,69 @@
+import { environment } from "../../environments/environment.prod";
+
+export const API_CONFIG = {
+  API_URL: environment.apiBaseUrl,
+  auth: {
+    login: `${environment.apiBaseUrl}/auth/login`,
+    me: `${environment.apiBaseUrl}/auth/me`,
+    logout: `${environment.apiBaseUrl}/auth/logout`
+  },
+  users: {
+    getAll: `${environment.apiBaseUrl}/users`,
+    create: `${environment.apiBaseUrl}/users`,
+    getById: (id: number | string) => `${environment.apiBaseUrl}/users/${id}`,
+    update: (id: number | string) => `${environment.apiBaseUrl}/users/${id}`,
+    deactivate: (id: number | string) => `${environment.apiBaseUrl}/users/${id}/deactivate`,
+    delete: (id: number | string) => `${environment.apiBaseUrl}/users/${id}`
+  },
+  brands: {
+    getAll: `${environment.apiBaseUrl}/brands`,
+    getAllFlat: `${environment.apiBaseUrl}/brands/all`,
+    create: `${environment.apiBaseUrl}/brands`,
+    getById: (id: number | string) => `${environment.apiBaseUrl}/brands/${id}`,
+    update: (id: number | string) => `${environment.apiBaseUrl}/brands/${id}`,
+    deactivate: (id: number | string) => `${environment.apiBaseUrl}/brands/${id}/deactivate`,
+    delete: (id: number | string) => `${environment.apiBaseUrl}/brands/${id}`
+  },
+  models: {
+    getAll: `${environment.apiBaseUrl}/models`,
+    create: `${environment.apiBaseUrl}/models`,
+    getById: (id: number | string) => `${environment.apiBaseUrl}/models/${id}`,
+    update: (id: number | string) => `${environment.apiBaseUrl}/models/${id}`,
+    deactivate: (id: number | string) => `${environment.apiBaseUrl}/models/${id}/deactivate`,
+    delete: (id: number | string) => `${environment.apiBaseUrl}/models/${id}`
+  },
+  sites: {
+    getAll: `${environment.apiBaseUrl}/sites`,
+    getAllFlat: `${environment.apiBaseUrl}/sites/all`,
+    create: `${environment.apiBaseUrl}/sites`,
+    getById: (id: number | string) => `${environment.apiBaseUrl}/sites/${id}`,
+    update: (id: number | string) => `${environment.apiBaseUrl}/sites/${id}`,
+    deactivate: (id: number | string) => `${environment.apiBaseUrl}/sites/${id}/deactivate`,
+    delete: (id: number | string) => `${environment.apiBaseUrl}/sites/${id}`
+  },
+  locations: {
+    getAll: `${environment.apiBaseUrl}/locations`,
+    create: `${environment.apiBaseUrl}/locations`,
+    getById: (id: number | string) => `${environment.apiBaseUrl}/locations/${id}`,
+    update: (id: number | string) => `${environment.apiBaseUrl}/locations/${id}`,
+    deactivate: (id: number | string) => `${environment.apiBaseUrl}/locations/${id}/deactivate`,
+    delete: (id: number | string) => `${environment.apiBaseUrl}/locations/${id}`
+  },
+  parentOrgs: {
+    getAll: `${environment.apiBaseUrl}/parent-orgs`,
+    getAllFlat: `${environment.apiBaseUrl}/parent-orgs/all`,
+    create: `${environment.apiBaseUrl}/parent-orgs`,
+    getById: (id: number | string) => `${environment.apiBaseUrl}/parent-orgs/${id}`,
+    update: (id: number | string) => `${environment.apiBaseUrl}/parent-orgs/${id}`,
+    deactivate: (id: number | string) => `${environment.apiBaseUrl}/parent-orgs/${id}/deactivate`,
+    delete: (id: number | string) => `${environment.apiBaseUrl}/parent-orgs/${id}`
+  },
+  departments: {
+    getAll: `${environment.apiBaseUrl}/departments`,
+    create: `${environment.apiBaseUrl}/departments`,
+    getById: (id: number | string) => `${environment.apiBaseUrl}/departments/${id}`,
+    update: (id: number | string) => `${environment.apiBaseUrl}/departments/${id}`,
+    deactivate: (id: number | string) => `${environment.apiBaseUrl}/departments/${id}/deactivate`,
+    delete: (id: number | string) => `${environment.apiBaseUrl}/departments/${id}`
+  }
+};

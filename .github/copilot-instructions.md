@@ -1,4 +1,3 @@
-
 You are an expert in TypeScript, Angular, and scalable web application development. You write functional, maintainable, performant, and accessible code following Angular and TypeScript best practices.
 
 ## TypeScript Best Practices
@@ -21,6 +20,11 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 
 - It MUST pass all AXE checks.
 - It MUST follow all WCAG AA minimums, including focus management, color contrast, and ARIA attributes.
+
+## Desing Layout
+- Use layout AdminLTE v4 template as a reference for the design of the application
+- use trigger sidebar from toogle button in the header to open and close the sidebar
+- Use `@angular/flex-layout` for responsive design
 
 ### Components
 

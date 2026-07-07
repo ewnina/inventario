@@ -1,0 +1,49 @@
+<div class="fixed z-100 flex bg-gray-100 rounded flex-col gap-3 pointer-events-none"
+     [class]="positionClasses"
+     [class.items-start]="positionClasses.includes('left')"
+     [class.items-end]="positionClasses.includes('right')"
+     [class.items-center]="positionClasses.includes('center')">
+
+  @for (toast of toasts(); track toast.id) {
+    @let config = getConfig(toast.type);
+
+    <div class="pointer-events-auto w-80 bg-white rounded-xl shadow-lg border border-gray-200 border-l-4 {{ config.border }} overflow-hidden transition-all duration-300"
+         [class]="getAnimationClasses(toast)">
+
+      <div class="flex items-start gap-3 p-4">
+        <!-- Icon -->
+        <div class="flex items-center justify-center w-8 h-8 rounded-full {{ config.bg }} shrink-0 mt-0.5">
+          <app-icon [name]="config.icon" size="sm"
+                    [class.text-green-600]="toast.type === 'success'"
+                    [class.text-red-600]="toast.type === 'error'"
+                    [class.text-yellow-600]="toast.type === 'warning'"
+                    [class.text-blue-600]="toast.type === 'info'" />
+        </div>
+
+        <!-- Content -->
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-semibold text-gray-800">{{ toast.title }}</p>
+          @if (toast.message) {
+            <p class="text-xs text-gray-500 mt-0.5 leading-relaxed">{{ toast.message }}</p>
+          }
+        </div>
+
+        <!-- Close button -->
+        @if (toast.closable) {
+          <button (click)="close(toast.id)"
+                  class="p-1 -m-1 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors shrink-0">
+            <app-icon name="x-mark" size="sm" />
+          </button>
+        }
+      </div>
+
+      <!-- Progress bar -->
+      @if (toast.duration > 0 && !toast.removing) {
+        <div class="h-0.5 bg-gray-100">
+          <div class="h-full transition-all duration-100 ease-linear {{ config.progress }}"
+               [style.width.%]="toast.progress"></div>
+        </div>
+      }
+    </div>
+  }
+</div>

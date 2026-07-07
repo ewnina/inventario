@@ -1,0 +1,164 @@
+<div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col">
+
+  <!-- Toolbar: Only Global Search now -->
+    <!-- Toolbar -->
+  @if (showGlobalSearch || hasActiveFilters()) {
+    <div class="flex items-center justify-between p-4 border-b border-gray-200 bg-gray-50/50 gap-4">
+      
+      <!-- Left: Global Search -->
+      @if (showGlobalSearch) {
+        <div class="relative flex-1 sm:flex-none sm:w-72">
+          <app-icon name="magnifying-glass" size="sm"
+                    class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+          <input type="text" 
+                 [placeholder]="placeholder"
+                 [value]="globalQuery()"
+                 (input)="updateGlobalQuery($event)"
+                 class="w-full pl-9 pr-8 py-2 bg-white border border-gray-200 rounded-lg text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+          @if (globalQuery()) {
+            <button (click)="clearFilters()" 
+                    class="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-gray-400 hover:text-gray-600">
+              <app-icon name="x-mark" size="xs" />
+            </button>
+          }
+        </div>
+      } @else {
+        <!-- Spacer to push button to the right if search is hidden -->
+        <div class="flex-1"></div>
+      }
+
+      <!-- Right: Clear Filters Button (Only visible when filters are active) -->
+      @if (hasActiveFilters()) {
+        <button (click)="clearFilters()" 
+                class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-red-600 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors whitespace-nowrap">
+          <app-icon name="x-mark" size="sm" />
+          <span class="hidden sm:inline">Clear Filters</span>
+        </button>
+      }
+
+    </div>
+  }
+
+  <!-- Table Container -->
+  <div class="overflow-x-auto flex-1">
+    <table class="w-full text-sm text-left min-w-[600px]">
+      <thead class="bg-gray-50 text-xs uppercase text-gray-500 border-b border-gray-200">
+        <tr>
+          @for (col of columns; track col.key) {
+            <th class="relative px-5 py-3 font-medium whitespace-nowrap group {{ getAlignClasses(col.align) }}">
+              
+              <div class="flex items-center gap-2" [class.justify-center]="col.align === 'center'" [class.justify-end]="col.align === 'right'">
+                
+                <!-- Sortable Header Text -->
+                <span [class.cursor-pointer.select-none]="col.sortable"
+                      (click)="col.sortable ? onSort(col.key) : null">
+                  {{ col.label }}
+                </span>
+                
+                <!-- Sort Arrows -->
+                @if (col.sortable) {
+                  <div class="flex flex-col cursor-pointer select-none" (click)="onSort(col.key)">
+                    <app-icon name="arrow-up" size="xs" class="transition-colors -mb-0.5"
+                              [class.text-blue-600]="sortKey() === col.key && sortDir() === 'asc'"
+                              [class.text-gray-300]="sortKey() !== col.key || sortDir() !== 'asc'" />
+                    <app-icon name="arrow-down" size="xs" class="transition-colors"
+                              [class.text-blue-600]="sortKey() === col.key && sortDir() === 'desc'"
+                              [class.text-gray-300]="sortKey() !== col.key || sortDir() !== 'desc'" />
+                  </div>
+                }
+
+                <!-- Column Filter Icon -->
+                @if (col.filterable) {
+                  <button (click)="toggleFilter(col.key, $event)" 
+                          class="p-1 rounded transition-colors"
+                          [class.text-blue-600.bg-blue-50]="activeFilterCol() === col.key || colQueries()[col.key]"
+                          [class.text-gray-300.hover:text-gray-500.hover:bg-gray-100]="activeFilterCol() !== col.key && !colQueries()[col.key]"
+                          [title]="'Filter ' + col.label">
+                    <app-icon name="magnifying-glass" size="xs" />
+                  </button>
+                }
+              </div>
+
+              <!-- THE POPOVER MODAL -->
+             @if (col.filterable && activeFilterCol() === col.key) {
+                <app-data-table-filter
+                    [label]="col.label"
+                    [query]="colQueries()[col.key] || ''"
+                    (queryChange)="updateColQueryValue(col.key, $event)"
+                    (clear)="clearColFilter(col.key)"
+                    (closePopover)="activeFilterCol.set(null)" />
+                }
+
+            </th>
+          }
+
+          <!-- NUEVO: Cabecera de Acciones -->
+          @if (hasActions()) {
+            <th class="px-5 py-3 font-medium text-center">Acciones</th>
+          }
+        
+        </tr>
+      </thead>
+      
+      <tbody class="divide-y divide-gray-100 min-h-[30px]">
+        @for (row of processedData(); track row[rowKey]) {
+          <tr class="hover:bg-gray-50 transition-colors cursor-pointer"
+              (click)="rowClick.emit(row)">
+            @for (col of columns; track col.key) {
+              <td class="px-5 py-3.5 text-gray-700 whitespace-nowrap truncate max-w-xs {{ getAlignClasses(col.align) }}">
+                {{ row[col.key] ?? '-' }}
+              </td>
+            }
+       
+
+           <!-- NUEVO: Celda de Acciones -->
+            @if (hasActions()) {
+              <td class="px-5 py-3.5 text-center">
+                <!-- stopPropagation evita que se abra el formulario al hacer click en los botones -->
+                <div class="flex items-center justify-center gap-1" (click)="$event.stopPropagation()">
+                  @if (actions().view) {
+                    <button (click)="view.emit(row)" class="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors" title="Ver">
+                      <app-icon name="eye" size="sm" />
+                    </button>
+                  }
+                  @if (actions().edit) {
+                    <button (click)="edit.emit(row)" class="p-1.5 rounded-lg text-gray-400 hover:text-yellow-600 hover:bg-yellow-50 transition-colors" title="Editar">
+                      <app-icon name="pencil" size="sm" />
+                    </button>
+                  }
+                  @if (actions().deactivate) {
+                    <button (click)="deactivate.emit(row)" class="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors" title="Desactivar">
+                      <app-icon name="bell" size="sm" />
+                    </button>
+                  }
+                </div>
+              </td>
+            }
+
+        } @empty {
+          <tr>
+            <td [attr.colspan]="columns.length" class="px-5 py-12 text-center">
+              <div class="flex flex-col items-center text-gray-400">
+                <app-icon name="magnifying-glass" size="lg" class="mb-3 opacity-50" />
+                <span class="font-medium text-gray-500">No data found</span>
+                @if (hasActiveFilters()) {
+                  <button (click)="clearFilters()" class="mt-2 text-sm text-blue-600 hover:text-blue-700">
+                    Clear all filters
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        
+
+        
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Footer / Count -->
+  <div class="px-5 py-3 border-t border-gray-200 bg-gray-50/50 text-xs text-gray-500">
+    Showing {{ processedData().length }} of {{ data().length }} entries
+  </div>
+</div>

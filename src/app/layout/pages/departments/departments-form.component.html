@@ -1,0 +1,81 @@
+<div class="w-full max-w-lg">
+
+  <app-card [title]="isEdit() ? 'Editar Departamento' : 'Nuevo Departamento'" (closed)="closed.emit(false)">
+
+    <div cardBody>
+      @if (isLoadingDepartment()) {
+        <div class="flex items-center justify-center py-8 text-gray-500">
+          <svg class="animate-spin w-6 h-6 mr-3 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+          Cargando datos...
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-5">
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Nombre del Departamento</label>
+            <input type="text" formControlName="name"
+                   class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                   placeholder="ej. Recursos Humanos" />
+            @if (form.get('name')?.hasError('required') && form.get('name')?.touched) {
+              <p class="text-red-500 text-xs mt-1">Requerido.</p>
+            }
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Centro de Costo</label>
+              <input type="text" formControlName="costCenter"
+                     class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                     placeholder="ej. CC-100" />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Encargado (Windows)</label>
+              <input type="text" formControlName="managerUsername"
+                     class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                     placeholder="ej. jdoe" />
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button type="button" (click)="form.get('isActive')?.patchValue(!form.get('isActive')?.value)"
+                    class="relative w-11 h-6 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                    [class.bg-blue-600]="form.get('isActive')?.value"
+                    [class.bg-gray-200]="!form.get('isActive')?.value">
+              <span class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform"
+                    [class.translate-x-5]="form.get('isActive')?.value"
+                    [class.translate-x-0]="!form.get('isActive')?.value"></span>
+            </button>
+            <label class="text-sm font-medium text-gray-700" (click)="form.get('isActive')?.patchValue(!form.get('isActive')?.value)">
+              Departamento Activo
+            </label>
+          </div>
+
+        </form>
+      }
+    </div>
+
+    <div cardFooter class="flex flex-col sm:flex-row items-center justify-between gap-3">
+
+      @if (isEdit()) {
+        <div class="flex items-center gap-2 order-2 sm:order-1 w-full sm:w-auto">
+          <app-button-action label="Desactivar" variant="warning" size="sm" iconLeft="bell" (buttonClick)="handleDeactivate()" />
+          <app-button-action label="Eliminar" variant="danger" size="sm" iconLeft="trash" (buttonClick)="handleDelete()" />
+        </div>
+      }
+
+      <div class="flex items-center gap-3 order-1 sm:order-2 w-full sm:w-auto sm:ml-auto">
+        <app-button-action label="Cancelar" variant="ghost" size="sm" [fullWidth]="true" (buttonClick)="closed.emit(false)" />
+        <app-button-action [label]="isSaving() ? 'Guardando...' : (isEdit() ? 'Actualizar' : 'Crear Departamento')"
+                           variant="primary" size="sm" iconLeft="shield-check"
+                           [loading]="isSaving()" [fullWidth]="true" (buttonClick)="onSubmit()" />
+      </div>
+
+    </div>
+
+  </app-card>
+
+</div>

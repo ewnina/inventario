@@ -1,0 +1,336 @@
+// Use DBML to define your database structure
+// Docs: https://dbml.dbdiagram.io/docs
+
+
+table Brands {
+  id integer [pk, increment]
+  brandName varchar(30) [unique, not null]
+  createdAt datetime2 [not null]
+  createdBy varchar(50)  [not null]
+  updatedAt datetime2 [null]
+  updatedBy varchar(50) [null]
+  isActive bit [not null, default: 1]
+}
+
+table Models {
+  id integer [pk, increment]
+  brandId integer [not null]
+  modelName varchar(50) [not null]
+  createdAt datetime2 [not null]
+  createdBy varchar(50)  [not null]
+  updatedAt datetime2 [null]
+  updatedBy varchar(50) [null]
+  isActive bit [not null, default: 1]
+
+  indexes {
+    (brandId, modelName) [unique]
+  }
+}
+
+ref: Models.brandId > Brands.id
+
+table Sites {
+  id integer [pk, increment]
+  siteName varchar(100) [not null, unique]
+  createdAt datetime2 [not null]
+  createdBy varchar(50)  [not null]
+  updatedAt datetime2 [null]
+  updatedBy varchar(50) [null]
+  isActive bit [not null, default: 1]
+}
+
+table Locations {
+  id int [pk, increment]
+  siteId int [not null]
+  locationName varchar(100) [not null]
+  createdAt datetime2 [not null]
+  createdBy varchar(50)  [not null]
+  updatedAt datetime2 [null]
+  updatedBy varchar(50) [null]
+  isActive bit [not null, default: 1]
+
+  indexes {
+    (siteId, locationName) [unique]
+  }
+}
+
+ref: Locations.siteId > Sites.id
+
+table ParentOrgs {
+  id int [pk, increment]
+  parentName varchar(50) [not null, unique]
+  createdAt datetime2 [not null]
+  createdBy varchar(50)  [not null]
+  updatedAt datetime2 [null]
+  updatedBy varchar(50) [null]
+  isActive bit [not null, default: 1]
+
+}
+
+table Departments {
+  id  int [pk, increment]
+  parentId int [not null]
+  departmentName nvarchar(100) [not null]
+  manager nvarchar(50) [null]
+  createdAt datetime2 [not null]
+  createdBy varchar(50)  [not null]
+  updatedAt datetime2 [null]
+  updatedBy varchar(50) [null]
+  isActive bit [not null, default: 1]
+
+  indexes {
+    (parentId, departmentName) [unique]
+  }
+}
+
+ref: Departments.parentId > ParentOrgs.id
+
+
+table Employees {
+  personNumber int [pk, not null]
+  userName nvarchar(40) [not null, unique]
+  fullName nvarchar(100) [not null]
+  workEmail nvarchar(50) [null]
+  jobTitle nvarchar(100) [null]
+  departmentId int [not null]
+  createdAt datetime2 [not null]
+  createdBy nvarchar(50)  [not null]
+  updatedAt datetime2 [null]
+  updatedBy nvarchar(50) [null]
+  isActive bit [not null, default: 1]
+  siteId int 
+
+}
+
+ref: Employees.siteId > Sites.id
+ref: Employees.departmentId > Departments.id
+
+table Vendors {
+  id int [pk, increment, not null]
+  vendorName nvarchar(100) [not null, unique]
+  email nvarchar(50) [null]
+  phoneNumber nvarchar(12) [null]
+  createdAt datetime2 [not null]
+  createdBy varchar(50)  [not null]
+  updatedAt datetime2 [null]
+  updatedBy varchar(50) [null]
+  isActive bit [not null, default: 1]
+
+}
+
+
+table Assets {
+  assetTagId nvarchar(10) [pk, not null]
+  assetName nvarchar(100) [not null]
+  description nvarchar(200) [null]
+  brandId int [not null]
+  modelId int [not null]
+  assetTypeId int [not null]
+  purchaseDate datetime2 [null]
+  purchasePrice  decimal(18,2) [null]
+  vendorId int [null]
+  assetStatusId int [not null]
+  currentLocationId int [null]
+  createdAt datetime2 [not null]
+  createdBy varchar(50)  [not null]
+  updatedAt datetime2 [null]
+  updatedBy varchar(50) [null]
+  isActive bit [not null, default: 1]
+
+}
+
+
+table AssetStatus {
+  id int [pk, increment]
+  statusName nvarchar(50) [not null, unique]
+  description nvarchar(150) [null]
+  createdAt datetime2 [not null]
+  createdBy varchar(50)  [not null]
+  updatedAt datetime2 [null]
+  updatedBy varchar(50) [null]
+  isActive bit [not null, default: 1]
+}
+
+ref: Assets.assetStatusId > AssetStatus.id
+ref: Assets.brandId > Brands.id
+ref: Assets.modelId > Models.id
+ref: Assets.vendorId > Vendors.id
+ref: Assets.assetTypeId > AssetTypes.id
+ref: Assets.currentLocationId > Locations.id
+
+
+table AssetTypes {
+  id integer [primary key, increment]
+  typeName varchar(50) [unique, not null]
+  description varchar(200) [null]
+  createdAt datetime2 [not null]
+  createdBy varchar(50)  [not null]
+  updatedAt datetime2 [null]
+  updatedBy varchar(50) [null]
+  isActive bit [not null, default: 1]
+}
+
+
+table AssetTypeAttributes {
+  id int [pk, increment]
+  assetTypeId int [not null]
+  attributeName nvarchar(100) [not null]
+  dataType varchar(20) [not null]
+  // Text
+  // Number
+  // Decimal
+  // Date
+  // Boolean
+  // List
+  isRequired bit [not null, default: 0]
+  isUnique bit [not null, default: 0]
+  displayOrder int [not null, default: 1]
+  createdAt datetime2 [not null]
+  createdBy varchar(50) [not null]
+  updatedAt datetime2 [null]
+  updatedBy varchar(50) [null]
+  isActive bit [not null, default: 1]
+}
+
+ref: AssetTypeAttributes.assetTypeId > AssetTypes.id
+
+
+table AssetAttributeValues {
+  id int [pk, increment]
+  assetTagId nvarchar(10) [not null]
+  attributeId int [not null]
+  value nvarchar(500) [null]
+  createdAt datetime2 [not null]
+  createdBy varchar(50) [not null]
+  updatedAt datetime2 [null]
+  updatedBy varchar(50) [null]
+  isActive bit [not null, default: 1]
+
+  indexes {
+    (assetTagId, attributeId) [unique]
+  }
+}
+
+ref: AssetAttributeValues.assetTagId > Assets.assetTagId
+ref: AssetAttributeValues.attributeId > AssetTypeAttributes.id
+
+
+
+table AssetAssignments {
+  id int [pk, increment]
+  assetTagId nvarchar(10) [not null]
+  employeePersonNumber int [not null]
+  assignedDate datetime2 [not null]
+  assignedBy varchar(50) [not null]
+  expectedReturnDate datetime2 [null]
+  returnedDate datetime2 [null]
+  returnedTo varchar(50) [null]
+  assignmentStatus varchar(30) [not null]
+  // Assigned
+  // Returned
+  // Lost
+  // Replaced
+  // Cancelled
+  deliveryCondition nvarchar(100) [null]
+  returnCondition nvarchar(100) [null]
+  notes nvarchar(500) [null]
+  createdAt datetime2 [not null]
+  createdBy varchar(50) [not null]
+  updatedAt datetime2 [null]
+  updatedBy varchar(50) [null]
+  isActive bit [not null, default: 1]
+
+  indexes {
+    (assetTagId, assignmentStatus)
+  }
+}
+
+ref: AssetAssignments.assetTagId > Assets.assetTagId
+ref: AssetAssignments.employeePersonNumber > Employees.personNumber
+
+table InventoryTransactionTypes {
+  id int [pk, increment]
+  transactionTypeName nvarchar(50) [not null, unique]
+  createdAt datetime2 [not null]
+  createdBy varchar(50) [not null]
+  updatedAt datetime2 [null]
+  updatedBy varchar(50) [null]
+  isActive bit [not null, default: 1]
+
+}
+
+table InventoryTransactions {
+  id int [pk, increment]
+  assetTagId nvarchar(10) [not null]
+  transactionTypeId int [not null]
+  // Receipt
+  // Assignment
+  // Return
+  // Transfer
+  // Repair
+  // Disposal
+  // Adjustment
+
+  fromLocationId int [null]
+  toLocationId int [null]
+  quantity int [not null, default: 1]
+  transactionDate datetime2 [not null]
+  referenceNumber nvarchar(50) [null]
+  remarks nvarchar(500) [null]
+  createdAt datetime2 [not null]
+  createdBy varchar(50) [not null]
+  updatedAt datetime2 [null]
+  updatedBy varchar(50) [null]
+  isActive bit [not null, default: 1]
+
+}
+
+ref: InventoryTransactions.assetTagId > Assets.assetTagId 
+ref: InventoryTransactions.fromLocationId > Locations.id
+ref: InventoryTransactions.toLocationId > Locations.id
+ref: InventoryTransactions.transactionTypeId > InventoryTransactionTypes.id
+
+table Users {
+  id int [pk, increment]
+  userName nvarchar(40) [not null, unique]
+  displayName nvarchar(50) [not null]
+  email nvarchar(50) [null]
+  createdAt datetime2 [not null]
+  createdBy varchar(50)  [not null]
+  updatedAt datetime2 [null]
+  updatedBy varchar(50) [null]
+  isActive bit [not null, default: 1]
+
+}
+
+table Roles {
+  id int [pk, increment]
+  roleName nvarchar(50) [not null, unique]
+  description nvarchar(150) [null]
+  createdAt datetime2 [not null]
+  createdBy varchar(50)  [not null]
+  updatedAt datetime2 [null]
+  updatedBy varchar(50) [null]
+  isActive bit [not null, default: 1]
+}
+
+
+table UserRoles {
+  id int [pk, increment]
+  userId int [not null]
+  roleId int [not null]
+
+  indexes {
+    (userId, roleId) [unique]
+  }
+
+}
+
+ref: UserRoles.userId > Users.id
+ref: UserRoles.roleId > Roles.id
+
+
+
+
+
+

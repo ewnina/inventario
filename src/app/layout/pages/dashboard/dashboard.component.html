@@ -1,0 +1,200 @@
+<div class="space-y-6">
+
+  <!-- Page header -->
+  <div>
+    <h1 class="text-2xl font-bold text-gray-800">Dashboard</h1>
+    <p class="text-gray-500 text-sm mt-1">
+      Welcome back, {{ user()?.displayName || 'Invitado' }}. Here's what's happening today.</p>
+  </div>
+
+  <!-- Stat cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-500">Total Revenue</p>
+          <p class="text-2xl font-bold text-gray-800 mt-1">$45,231</p>
+          <p class="text-xs text-green-600 mt-2 flex items-center gap-1">
+            <app-icon name="arrow-up" size="xs" /> 12.5% from last month
+          </p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center">
+          <app-icon name="chart-bar" size="lg" class="text-blue-600" />
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-500">New Users</p>
+          <p class="text-2xl font-bold text-gray-800 mt-1">2,340</p>
+          <p class="text-xs text-green-600 mt-2 flex items-center gap-1">
+            <app-icon name="arrow-up" size="xs" /> 8.2% from last month
+          </p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-green-50 flex items-center justify-center">
+          <app-icon name="users" size="lg" class="text-green-600" />
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-500">Orders</p>
+          <p class="text-2xl font-bold text-gray-800 mt-1">1,203</p>
+          <p class="text-xs text-red-600 mt-2 flex items-center gap-1">
+            <app-icon name="arrow-down" size="xs" /> 3.1% from last month
+          </p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-yellow-50 flex items-center justify-center">
+          <app-icon name="shopping-cart" size="lg" class="text-yellow-600" />
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-500">Messages</p>
+          <p class="text-2xl font-bold text-gray-800 mt-1">89</p>
+          <p class="text-xs text-green-600 mt-2 flex items-center gap-1">
+            <app-icon name="arrow-up" size="xs" /> 18.7% from last month
+          </p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center">
+          <app-icon name="envelope" size="lg" class="text-purple-600" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent orders table -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200">
+      <h2 class="text-lg font-semibold text-gray-800">Recent Orders</h2>
+      <button class="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+        <app-icon name="plus" size="sm" />
+        <span class="hidden sm:inline">Add Order</span>
+      </button>
+    </div>
+
+    <!-- Desktop table -->
+    <div class="hidden md:block overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+          <tr>
+            <th class="px-5 py-3 font-medium">Order ID</th>
+            <th class="px-5 py-3 font-medium">Customer</th>
+            <th class="px-5 py-3 font-medium">Product</th>
+            <th class="px-5 py-3 font-medium">Amount</th>
+            <th class="px-5 py-3 font-medium">Status</th>
+            <th class="px-5 py-3 font-medium text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          @for (order of [
+            { id: '#ORD-7352', customer: 'Maria Garcia', product: 'Wireless Headphones', amount: '$129.99', status: 'Completed', statusColor: 'bg-green-100 text-green-700' },
+            { id: '#ORD-7351', customer: 'John Smith', product: 'Smart Watch Pro', amount: '$249.00', status: 'Processing', statusColor: 'bg-yellow-100 text-yellow-700' },
+            { id: '#ORD-7350', customer: 'Emily Chen', product: 'Laptop Stand', amount: '$45.50', status: 'Completed', statusColor: 'bg-green-100 text-green-700' },
+            { id: '#ORD-7349', customer: 'Robert Wilson', product: 'Mechanical Keyboard', amount: '$89.99', status: 'Shipped', statusColor: 'bg-blue-100 text-blue-700' },
+            { id: '#ORD-7348', customer: 'Sarah Johnson', product: 'USB-C Hub', amount: '$34.99', status: 'Cancelled', statusColor: 'bg-red-100 text-red-700' }
+          ]; track order.id) {
+            <tr class="hover:bg-gray-50 transition-colors">
+              <td class="px-5 py-3.5 font-medium text-gray-800">{{ order.id }}</td>
+              <td class="px-5 py-3.5 text-gray-600">{{ order.customer }}</td>
+              <td class="px-5 py-3.5 text-gray-600">{{ order.product }}</td>
+              <td class="px-5 py-3.5 font-medium text-gray-800">{{ order.amount }}</td>
+              <td class="px-5 py-3.5">
+                <span class="px-2.5 py-1 text-xs font-medium rounded-full {{ order.statusColor }}">{{ order.status }}</span>
+              </td>
+              <td class="px-5 py-3.5 text-right">
+                <div class="flex items-center justify-end gap-1">
+                  <button class="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors">
+                    <app-icon name="eye" size="sm" />
+                  </button>
+                  <button class="p-1.5 rounded-lg text-gray-400 hover:text-yellow-600 hover:bg-yellow-50 transition-colors">
+                    <app-icon name="pencil" size="sm" />
+                  </button>
+                  <button class="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors">
+                    <app-icon name="trash" size="sm" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile cards -->
+    <div class="md:hidden divide-y divide-gray-100">
+      @for (order of [
+        { id: '#ORD-7352', customer: 'Maria Garcia', product: 'Wireless Headphones', amount: '$129.99', status: 'Completed', statusColor: 'bg-green-100 text-green-700' },
+        { id: '#ORD-7351', customer: 'John Smith', product: 'Smart Watch Pro', amount: '$249.00', status: 'Processing', statusColor: 'bg-yellow-100 text-yellow-700' },
+        { id: '#ORD-7350', customer: 'Emily Chen', product: 'Laptop Stand', amount: '$45.50', status: 'Completed', statusColor: 'bg-green-100 text-green-700' },
+        { id: '#ORD-7349', customer: 'Robert Wilson', product: 'Mechanical Keyboard', amount: '$89.99', status: 'Shipped', statusColor: 'bg-blue-100 text-blue-700' },
+        { id: '#ORD-7348', customer: 'Sarah Johnson', product: 'USB-C Hub', amount: '$34.99', status: 'Cancelled', statusColor: 'bg-red-100 text-red-700' }
+      ]; track order.id) {
+        <div class="p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-medium text-gray-800 text-sm">{{ order.id }}</span>
+            <span class="px-2 py-0.5 text-xs font-medium rounded-full {{ order.statusColor }}">{{ order.status }}</span>
+          </div>
+          <p class="text-sm text-gray-600">{{ order.customer }}</p>
+          <p class="text-xs text-gray-400 mt-0.5">{{ order.product }}</p>
+          <div class="flex items-center justify-between mt-3">
+            <span class="font-semibold text-gray-800">{{ order.amount }}</span>
+            <div class="flex items-center gap-1">
+              <button class="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors">
+                <app-icon name="eye" size="sm" />
+              </button>
+              <button class="p-1.5 rounded-lg text-gray-400 hover:text-yellow-600 hover:bg-yellow-50 transition-colors">
+                <app-icon name="pencil" size="sm" />
+              </button>
+              <button class="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors">
+                <app-icon name="trash" size="sm" />
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Table footer -->
+    <div class="flex flex-col sm:flex-row items-center justify-between px-5 py-3 bg-gray-50 border-t border-gray-200 gap-2">
+      <span class="text-xs text-gray-500">Showing 1 to 5 of 248 entries</span>
+      <div class="flex items-center gap-1">
+        <button class="px-3 py-1.5 text-sm text-gray-500 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">Previous</button>
+        <button class="px-3 py-1.5 text-sm text-white bg-blue-600 border border-blue-600 rounded-lg">1</button>
+        <button class="px-3 py-1.5 text-sm text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">2</button>
+        <button class="px-3 py-1.5 text-sm text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">3</button>
+        <button class="px-3 py-1.5 text-sm text-gray-500 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">Next</button>
+      </div>
+    </div>
+  </div>
+
+    <!-- Recent orders table -->
+  <section class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
+    <div>
+      <h2 class="text-lg font-semibold text-gray-800">Recent Orders</h2>
+      <p class="text-sm text-gray-500 mt-0.5">Click column headers to sort. Use filters to narrow results.</p>
+    </div>
+    <button class="flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-sm">
+      <app-icon name="plus" size="sm" />
+      Add Order
+    </button>
+  </section>
+
+  <!-- THE MAGIC: Reusable Data Table -->
+  <app-data-table
+    [data]="orders"
+    [columns]="orderColumns"
+
+    placeholder="Search orders..."
+    (rowClick)="onRowClicked($event)">
+  </app-data-table>
+
+</div>
