@@ -1,0 +1,488 @@
+
+ 
+trigger:
+  branches:
+    include:
+      - develop
+
+  paths:
+    exclude:
+      - '**/*.md'
+      - '.gitignore'
+ 
+pr:
+  branches:
+    include:
+      - release/*
+      - main
+ 
+variables:
+  nodeVersion: '24.x'
+  nssmPath: 'C:\Program Files\nodejs\npm-global\node_modules\pm2\lib\nssm.exe'
+  nodeExe:  'C:\Program Files\nodejs\node.exe'
+  backendPath:  'backend'
+  frontendPath: 'frontend'
+  backendEntryFile:  'dist\main.js'
+  frontendEntryFile: 'server.js'
+ 
+  # Condiciones reutilizables como referencia (no son variables de runtime,
+  # se repiten explícitamente en cada "condition" porque YAML no permite
+  # interpolar expresiones de condición entre stages).
+ 
+stages:
+ 
+# ================= BUILD BACKEND =================
+- stage: Build_Backend
+  displayName: 'Build — Backend NestJS'
+  condition: |
+   
+      succeeded()
+
+  jobs:
+  - job: Build
+    displayName: 'Compilar y publicar artefacto Backend'
+    pool:
+      name: 'Default'
+      demands:
+        - agent.os -equals Windows_NT
+ 
+    steps:
+    - checkout: self
+      persistCredentials: true
+ 
+    - powershell: |
+        Write-Host "========================================"
+        Write-Host "CONTEXTO DEL BUILD (Backend)"
+        Write-Host "Branch : $(Build.SourceBranch)"
+        Write-Host "Reason : $(Build.Reason)"
+        Write-Host "PR     : $env:PR_ID"
+        Write-Host "Commit : $(Build.SourceVersion)"
+        Write-Host "========================================"
+      displayName: 'Info del contexto del build'
+      env:
+        PR_ID: $(System.PullRequest.PullRequestId)
+ 
+    - task: UseNode@1
+      displayName: 'Usar Node.js $(nodeVersion)'
+      inputs:
+        version: '$(nodeVersion)'
+ 
+    - task: npmAuthenticate@0
+      displayName: 'Autenticar Azure Artifacts feed (backend)'
+      inputs:
+        workingFile: 'backend/.npmrc'
+ 
+    - powershell: |
+        $ErrorActionPreference = "Stop"
+ 
+        Write-Host "========================================"
+        Write-Host "Validando versión de Node.js"
+        Write-Host "========================================"
+        node -v
+        npm -v
+ 
+        $sourceDir  = "$(Build.SourcesDirectory)"
+        $artifactDir = "$(Build.ArtifactStagingDirectory)"
+ 
+        $backendSrc      = Join-Path $sourceDir "$(backendPath)"
+        $backendArtifact = Join-Path $artifactDir "backend"
+ 
+        if (!(Test-Path $backendSrc)) { throw "No se encontró la carpeta del backend: $backendSrc" }
+        if (Test-Path $backendArtifact) { Remove-Item $backendArtifact -Recurse -Force }
+        New-Item -ItemType Directory -Path $backendArtifact -Force | Out-Null
+ 
+        Write-Host "Limpiando cache npm..."
+        npm.cmd cache clean --force
+ 
+        Write-Host "========================================"
+        Write-Host "Compilando Backend NestJS"
+        Write-Host "Path: $backendSrc"
+        Write-Host "========================================"
+ 
+        Set-Location $backendSrc
+ 
+        if (Test-Path "node_modules") {
+          Write-Host "Eliminando node_modules backend (fix EPERM)..."
+          cmd /c "rmdir /s /q node_modules"
+          Start-Sleep -Seconds 2
+        }
+ 
+        if (Test-Path "package-lock.json") {
+          npm.cmd ci --no-optional
+        } else {
+          npm.cmd install --no-optional
+        }
+ 
+        npm.cmd run build
+ 
+        $backendDist = Join-Path $backendSrc "dist"
+        if (!(Test-Path $backendDist)) { throw "No se generó la carpeta dist del backend NestJS." }
+ 
+        $backendMain = Join-Path $backendSrc "$(backendEntryFile)"
+        if (!(Test-Path $backendMain)) { throw "No se encontró el entry file del backend: $backendMain" }
+ 
+        Copy-Item $backendDist $backendArtifact -Recurse -Force
+        Copy-Item (Join-Path $backendSrc "package.json") $backendArtifact -Force
+ 
+        if (Test-Path (Join-Path $backendSrc "package-lock.json")) {
+          Copy-Item (Join-Path $backendSrc "package-lock.json") $backendArtifact -Force
+        }
+ 
+        if (Test-Path (Join-Path $backendSrc "prisma")) {
+          Copy-Item (Join-Path $backendSrc "prisma") $backendArtifact -Recurse -Force
+        }
+ 
+        Write-Host "========================================"
+        Write-Host "Build Backend completado correctamente"
+        Write-Host "========================================"
+      displayName: 'Build Backend NestJS'
+      errorActionPreference: stop
+ 
+    - task: PublishPipelineArtifact@1
+      displayName: 'Publicar artefacto Backend'
+      inputs:
+        targetPath: '$(Build.ArtifactStagingDirectory)\backend'
+        artifact: 'backend'
+        publishLocation: 'pipeline'
+ 
+# ================= BUILD FRONTEND =================
+- stage: Build_Frontend
+  displayName: 'Build — Frontend Next.js'
+  condition: |
+    
+      succeeded()
+  variables:
+  - group: vg-dev
+     
+    
+  jobs:
+  - job: Build
+    displayName: 'Compilar y publicar artefacto Frontend'
+    pool:
+      name: 'Default'
+      demands:
+        - agent.os -equals Windows_NT
+ 
+    steps:
+    - checkout: self
+      persistCredentials: true
+ 
+    - powershell: |
+        Write-Host "========================================"
+        Write-Host "CONTEXTO DEL BUILD (Frontend)"
+        Write-Host "Branch : $(Build.SourceBranch)"
+        Write-Host "Reason : $(Build.Reason)"
+        Write-Host "PR     : $env:PR_ID"
+        Write-Host "Commit : $(Build.SourceVersion)"
+        Write-Host "========================================"
+      displayName: 'Info del contexto del build'
+      env:
+        PR_ID: $(System.PullRequest.PullRequestId)
+ 
+    - task: UseNode@1
+      displayName: 'Usar Node.js $(nodeVersion)'
+      inputs:
+        version: '$(nodeVersion)'
+ 
+    - task: npmAuthenticate@0
+      displayName: 'Autenticar Azure Artifacts feed (frontend)'
+      inputs:
+        workingFile: 'frontend/.npmrc'
+ 
+    - powershell: |
+        $ErrorActionPreference = "Stop"
+ 
+        Write-Host "========================================"
+        Write-Host "Validando versión de Node.js"
+        Write-Host "========================================"
+        node -v
+        npm -v
+ 
+        $sourceDir   = "$(Build.SourcesDirectory)"
+        $artifactDir = "$(Build.ArtifactStagingDirectory)"
+ 
+        $frontendSrc      = Join-Path $sourceDir "$(frontendPath)"
+        $frontendArtifact = Join-Path $artifactDir "frontend"
+ 
+        if (!(Test-Path $frontendSrc)) { throw "No se encontró la carpeta del frontend: $frontendSrc" }
+        if (Test-Path $frontendArtifact) { Remove-Item $frontendArtifact -Recurse -Force }
+        New-Item -ItemType Directory -Path $frontendArtifact -Force | Out-Null
+ 
+        Write-Host "Limpiando cache npm..."
+        npm.cmd cache clean --force
+ 
+        Write-Host "========================================"
+        Write-Host "Compilando Frontend Next.js"
+        Write-Host "Path: $frontendSrc"
+        Write-Host "========================================"
+ 
+        Set-Location $frontendSrc
+
+        @"
+        NODE_ENV=$(NODE_ENV)
+        PORT=$(FRONTEND_PORT)
+        NEXT_PUBLIC_API_URL=$(NEXT_PUBLIC_API_URL)
+        "@ | Set-Content -Path "$frontendSrc\.env.production" -Encoding utf8
+ 
+        if (Test-Path "node_modules") {
+          Write-Host "Eliminando node_modules frontend (fix EPERM)..."
+          cmd /c "rmdir /s /q node_modules"
+          Start-Sleep -Seconds 2
+        }
+ 
+        if (Test-Path ".next") {
+          Write-Host "Eliminando .next previo..."
+          cmd /c "rmdir /s /q .next"
+          Start-Sleep -Seconds 2
+        }
+ 
+        $env:NPM_CONFIG_PRODUCTION = "false"
+
+        if (Test-Path "package-lock.json") {
+            npm.cmd ci --no-optional --include=dev
+          } else {
+            npm.cmd install --no-optional --include=dev
+        }
+
+        npm.cmd install --legacy-peer-deps --include=dev
+        npm.cmd run build
+
+        Remove-Item Env:\NPM_CONFIG_PRODUCTION -ErrorAction SilentlyContinue
+ 
+        $standalonePath   = Join-Path $frontendSrc ".next\standalone"
+        $standaloneServer = Join-Path $standalonePath "server.js"
+        $nextStaticPath   = Join-Path $frontendSrc ".next\static"
+        $publicPath       = Join-Path $frontendSrc "public"
+ 
+        if (!(Test-Path $standaloneServer)) {
+          throw "No se encontró .next\standalone\server.js. Verifica que Next.js tenga output: 'standalone' en next.config.js."
+        }
+ 
+        Copy-Item "$standalonePath\*" $frontendArtifact -Recurse -Force
+ 
+        $frontendNextDir = Join-Path $frontendArtifact ".next"
+        New-Item -ItemType Directory -Path $frontendNextDir -Force | Out-Null
+ 
+        if (Test-Path $nextStaticPath) {
+          Copy-Item $nextStaticPath $frontendNextDir -Recurse -Force
+        }
+ 
+        if (Test-Path $publicPath) {
+          Copy-Item $publicPath $frontendArtifact -Recurse -Force
+        }
+ 
+        Write-Host "========================================"
+        Write-Host "Build Frontend completado correctamente"
+        Write-Host "========================================"
+      displayName: 'Build Frontend Next.js'
+      errorActionPreference: stop
+ 
+    - task: PublishPipelineArtifact@1
+      displayName: 'Publicar artefacto Frontend'
+      inputs:
+        targetPath: '$(Build.ArtifactStagingDirectory)\frontend'
+        artifact: 'frontend'
+        publishLocation: 'pipeline'
+ 
+# ================= DEPLOY DEV =================
+- stage: DEV
+  displayName: 'Deploy DEV'
+  dependsOn:
+  - Build_Backend
+  - Build_Frontend
+  condition: |
+    and(
+      succeeded('Build_Backend'),
+      succeeded('Build_Frontend')
+    
+    )
+  variables:
+  - group: vg-dev
+ 
+  jobs:
+  - deployment: Deploy_Dev
+    displayName: 'Deploy Backend y Frontend DEV'
+    environment: 'DEV'
+    workspace:
+      clean: outputs
+    pool:
+      name: 'Default'
+      demands:
+        - agent.os -equals Windows_NT
+ 
+    variables:
+      backendDeployPath:  'C:\apps\dev\backend'
+      frontendDeployPath: 'C:\apps\dev\frontend'
+      backendServiceName:  'Asset Api DEV'
+      frontendServiceName: 'Asset Web DEV'
+      envName: 'DEV'
+ 
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - download: current
+            artifact: backend
+ 
+          - download: current
+            artifact: frontend
+ 
+          - powershell: |
+              $ErrorActionPreference = "Stop"
+ 
+              Write-Host "========================================"
+              Write-Host "Iniciando Deploy en $(envName)"
+              Write-Host "Branch  : $(Build.SourceBranch)"
+              Write-Host "Backend : $(backendDeployPath)"
+              Write-Host "Frontend: $(frontendDeployPath)"
+              Write-Host "========================================"
+ 
+              $envLines = @(
+                "NODE_ENV=$(NODE_ENV)",
+                "PORT=$(BACKEND_PORT)",
+                "JWT_SECRET=$(JWT_SECRET)",
+                "DB_HOST=$(DB_HOST)",
+                "DB_PORT=$(DB_PORT)",
+                "DB_DATABASE=$(DB_DATABASE)",
+                "DB_USERNAME=$(DB_USERNAME)",
+                "DB_PASSWORD=$(DB_PASSWORD)",
+                "CORS_ORIGINS=$(CORS_ORIGINS)",
+                "SESSION_SECRET=$(SESSION_SECRET)",
+                "AUTH_COOKIE_SAME_SITE=$(AUTH_COOKIE_SAME_SITE)",
+                "AUTH_COOKIE_SECURE=$(AUTH_COOKIE_SECURE)",
+                "AUTH_COOKIE_DOMAIN=$(AUTH_COOKIE_DOMAIN)"
+              )
+              Set-Content -Path "$(backendDeployPath)\.env" -Value $envLines -Encoding utf8
+ 
+              if (!(Test-Path "$(nssmPath)")) { throw "No se encontró NSSM en: $(nssmPath)" }
+              if (!(Test-Path "$(nodeExe)"))  { throw "No se encontró Node en: $(nodeExe)" }
+ 
+              function Stop-NssmService {
+                param([string]$ServiceName)
+                Write-Host "Deteniendo servicio: $ServiceName"
+                $svc = Get-Service -Name $ServiceName -ErrorAction SilentlyContinue
+                if ($null -ne $svc) {
+                  try { & "$(nssmPath)" stop "$ServiceName" } catch { Write-Host "Ya detenido o error al detener." }
+                  Start-Sleep -Seconds 5
+                } else { Write-Host "El servicio $ServiceName no existe todavía." }
+              }
+ 
+              function Remove-NssmService {
+                param([string]$ServiceName)
+                Write-Host "Removiendo servicio NSSM: $ServiceName"
+                $svc = Get-Service -Name $ServiceName -ErrorAction SilentlyContinue
+                if ($null -ne $svc) {
+                  try { & "$(nssmPath)" remove "$ServiceName" confirm; Start-Sleep -Seconds 3 }
+                  catch { $errMsg = $_.Exception.Message; Write-Host "No se pudo remover ${ServiceName}: $errMsg" }
+                } else { Write-Host "El servicio ${ServiceName} no existe." }
+              }
+ 
+              function Copy-WithRobocopy {
+                param([string]$Source, [string]$Destination)
+                Write-Host "Copiando: $Source → $Destination"
+                if (!(Test-Path $Destination)) { New-Item -ItemType Directory -Path $Destination -Force | Out-Null }
+                robocopy "$Source" "$Destination" /MIR /XD .git logs /XF .env .env.local .env.production out.txt err.txt /R:3 /W:5
+                $code = $LASTEXITCODE
+                if ($code -ge 8) { throw "Robocopy falló con código $code" }
+                $global:LASTEXITCODE = 0
+              }
+ 
+              function Install-BackendDependencies {
+                param([string]$BackendPath)
+                Write-Host "Instalando dependencias productivas Backend en: $BackendPath"
+                Set-Location $BackendPath
+                if (Test-Path "node_modules") {
+                  Write-Host "Eliminando node_modules previo (fix EPERM)..."
+                  cmd /c "rmdir /s /q node_modules"
+                  Start-Sleep -Seconds 2
+                }
+                if (Test-Path "package-lock.json") { npm.cmd ci --omit=dev --no-optional }
+                else { npm.cmd install --omit=dev --no-optional }
+              }
+ 
+              function Install-NssmNodeService {
+                param(
+                  [string]$ServiceName,
+                  [string]$AppDirectory,
+                  [string]$EntryFile,
+                  [string]$Port,
+                  [string]$EnvName,
+                  [string]$ExtraEnv = ""
+                )
+                $entryPath = Join-Path $AppDirectory $EntryFile
+                Write-Host "Creando servicio NSSM: $ServiceName | Port: $Port | Env: $EnvName"
+                if (!(Test-Path $entryPath)) { throw "No existe el entry file para ${ServiceName}: $entryPath" }
+                Remove-NssmService -ServiceName $ServiceName
+                & "$(nssmPath)" install "$ServiceName" "$(nodeExe)" "$entryPath"
+                & "$(nssmPath)" set "$ServiceName" AppDirectory "$AppDirectory"
+                if ($ExtraEnv -ne "") {
+                  & "$(nssmPath)" set "$ServiceName" AppEnvironmentExtra "PORT=$Port" "NODE_ENV=$EnvName" "$ExtraEnv"
+                } else {
+                  & "$(nssmPath)" set "$ServiceName" AppEnvironmentExtra "PORT=$Port" "NODE_ENV=$EnvName"
+                }
+                & "$(nssmPath)" set "$ServiceName" AppThrottle 1500
+                $outLog = Join-Path $AppDirectory "out.txt"
+                $errLog = Join-Path $AppDirectory "err.txt"
+                & "$(nssmPath)" set "$ServiceName" AppStdout "$outLog"
+                & "$(nssmPath)" set "$ServiceName" AppStderr "$errLog"
+                & "$(nssmPath)" set "$ServiceName" AppRotateFiles 1
+                & "$(nssmPath)" set "$ServiceName" AppRotateSeconds 86400
+                & "$(nssmPath)" set "$ServiceName" AppExit Default Restart
+              }
+ 
+              function Start-AndValidateService {
+                param([string]$ServiceName)
+                Write-Host "Iniciando servicio: $ServiceName"
+                $stateBefore = sc.exe query "$ServiceName" | Select-String "STATE"
+                if ($stateBefore -match "PAUSED") {
+                  Write-Host "Servicio en PAUSED, ejecutando resume..."
+                  & "$(nssmPath)" resume "$ServiceName"
+                  Start-Sleep -Seconds 3
+                }
+                & "$(nssmPath)" start "$ServiceName"
+                Start-Sleep -Seconds 8
+                $stateLine = sc.exe query "$ServiceName" | Select-String "STATE"
+                if ($null -eq $stateLine) { throw "No se pudo consultar el estado del servicio $ServiceName" }
+                $state = $stateLine.ToString()
+                Write-Host $state
+                if ($state -notmatch "RUNNING") { throw "El servicio ${ServiceName} NO quedó RUNNING" }
+                Write-Host "Servicio $ServiceName está RUNNING correctamente."
+              }
+ 
+              $backendArtifact  = "$(Pipeline.Workspace)\backend"
+              $frontendArtifact = "$(Pipeline.Workspace)\frontend"
+              $backendDir       = "$(backendDeployPath)"
+              $frontendDir      = "$(frontendDeployPath)"
+              $backendService   = "$(backendServiceName)"
+              $frontendService  = "$(frontendServiceName)"
+ 
+              Stop-NssmService  -ServiceName $frontendService
+              Stop-NssmService  -ServiceName $backendService
+              Copy-WithRobocopy -Source $backendArtifact  -Destination $backendDir
+              Copy-WithRobocopy -Source $frontendArtifact -Destination $frontendDir
+              Install-BackendDependencies -BackendPath $backendDir
+ 
+              Install-NssmNodeService `
+                -ServiceName  $backendService `
+                -AppDirectory $backendDir `
+                -EntryFile    "$(backendEntryFile)" `
+                -Port         "$(BACKEND_PORT)" `
+                -EnvName      "$(NODE_ENV)"
+ 
+              Install-NssmNodeService `
+                -ServiceName  $frontendService `
+                -AppDirectory $frontendDir `
+                -EntryFile    "$(frontendEntryFile)" `
+                -Port         "$(FRONTEND_PORT)" `
+                -EnvName      "$(NODE_ENV)" `
+                -ExtraEnv     "NEXT_PUBLIC_API_URL=$(NEXT_PUBLIC_API_URL)"
+ 
+              Start-AndValidateService -ServiceName $backendService
+              Start-AndValidateService -ServiceName $frontendService
+ 
+              Write-Host "========================================"
+              Write-Host "Deploy $(envName) completado correctamente"
+              Write-Host "========================================"
+            displayName: 'Deploy Backend NestJS y Frontend Next.js — DEV'
+            errorActionPreference: stop
+ 

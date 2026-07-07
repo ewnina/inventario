@@ -1,0 +1,126 @@
+trigger:
+  branches:
+    include:
+      - feature/angular
+
+pool:
+  name: 'Default'
+
+variables:
+  nodeVersion: '24.x'
+
+  # Ruta física del sitio IIS
+  iisPhysicalPath: 'C:\inetpub\AngularAPP'
+
+stages:
+
+# ==========================================
+# BUILD
+# ==========================================
+- stage: Build
+  displayName: Build Angular
+
+  jobs:
+  - job: Build
+    displayName: Build
+
+    steps:
+
+    - task: NodeTool@0
+      inputs:
+        versionSpec: $(nodeVersion)
+      displayName: 'Install Node.js'
+
+    - script: |
+        npm.cmd ci
+      displayName: 'Install Dependencies'
+
+
+
+    # Build PROD
+    - script: |
+        npm.cmd run build -- --configuration=production
+      displayName: 'Build Production'
+     
+
+    - task: CopyFiles@2
+      inputs:
+        SourceFolder: '$(Build.SourcesDirectory)\dist'
+        Contents: '**'
+        TargetFolder: '$(Build.ArtifactStagingDirectory)'
+      displayName: 'Copy Files'
+
+    - task: PublishBuildArtifacts@1
+      inputs:
+        PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+        ArtifactName: 'angular-app'
+      displayName: 'Publish Artifact'
+
+
+# ==========================================
+# DEPLOY IIS
+# ==========================================
+- stage: Deploy
+  displayName: Deploy IIS
+  dependsOn: Build
+
+  jobs:
+  - deployment: IISDeployment
+    displayName: Deploy Angular to IIS
+
+    environment: Production
+
+    strategy:
+      runOnce:
+        deploy:
+
+          steps:
+
+          - download: current
+            artifact: angular-app
+
+          - powershell: |
+
+              Write-Host "Stopping IIS Site..."
+
+              Import-Module WebAdministration
+
+              if (Test-Path "$(iisPhysicalPath)") {
+                  Write-Host "Folder exists"
+              }
+              else {
+                  New-Item -ItemType Directory `
+                    -Path "$(iisPhysicalPath)" `
+                    -Force
+              }
+
+            displayName: 'Prepare Folder'
+
+          - task: CopyFiles@2
+            inputs:
+              SourceFolder: '$(Pipeline.Workspace)\angular-app'
+              Contents: '**'
+              TargetFolder: '$(iisPhysicalPath)'
+              CleanTargetFolder: true
+            displayName: 'Copy Angular Files'
+
+          - powershell: |
+
+              Import-Module WebAdministration
+
+              $poolName = "AngularAPP"
+              $siteName = "AngularAPP"
+
+              if (Get-WebAppPoolState -Name $poolName -ErrorAction SilentlyContinue)
+              {
+                  Restart-WebAppPool $poolName
+                  Write-Host "Application Pool restarted"
+              }
+
+              if (Get-Website -Name $siteName -ErrorAction SilentlyContinue)
+              {
+                  Restart-WebItem "IIS:\Sites\$siteName"
+                  Write-Host "Website restarted"
+              }
+
+            displayName: 'Restart IIS'
