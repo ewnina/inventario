@@ -10,7 +10,7 @@ variables:
   nodeVersion: '24.x'
 
   # Ruta física del sitio IIS
-  iisPhysicalPath: 'C:\inetpub\AngularAPP'
+  iisPhysicalPath: 'C:\inetpub\wwwroot\AngularAPP'
 
 stages:
 
