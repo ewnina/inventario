@@ -100,14 +100,79 @@ stages:
 
             displayName: 'Prepare Folder'
 
-          - task: CopyFiles@2
-            inputs:
-              SourceFolder: '$(Pipeline.Workspace)\angular-app'
-              Contents: '**'
-              TargetFolder: '$(iisPhysicalPath)'
-              CleanTargetFolder: true
+                
+                  # Detener IIS
+          - powershell: |
+
+              Import-Module WebAdministration
+
+              $poolName = "AngularAPP"
+              $siteName = "AngularAPP"
+
+              if (Get-Website -Name $siteName -ErrorAction SilentlyContinue)
+              {
+                  Stop-Website -Name $siteName
+                  Write-Host "Website stopped"
+              }
+
+              if (Get-WebAppPoolState -Name $poolName -ErrorAction SilentlyContinue)
+              {
+                  Stop-WebAppPool $poolName
+                  Write-Host "AppPool stopped"
+              }
+
+              Start-Sleep -Seconds 5
+
+            displayName: 'Stop IIS'
+
+          # Crear carpeta si no existe
+          - powershell: |
+
+              if (-not (Test-Path "$(iisPhysicalPath)"))
+              {
+                  New-Item -ItemType Directory `
+                    -Path "$(iisPhysicalPath)" `
+                    -Force
+              }
+
+            displayName: 'Ensure Deploy Folder Exists'
+
+          # Limpiar carpeta actual
+          - powershell: |
+
+              if (Test-Path "$(iisPhysicalPath)")
+              {
+                  Get-ChildItem "$(iisPhysicalPath)" -Force |
+                      Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+              }
+
+            displayName: 'Clean IIS Folder'
+
+          # Copiar usando Robocopy
+          - powershell: |
+
+              robocopy `
+                "$(Pipeline.Workspace)\angular-app" `
+                "$(iisPhysicalPath)" `
+                /MIR `
+                /R:2 `
+                /W:2 `
+                /NFL `
+                /NDL `
+                /NP
+
+              $rc = $LASTEXITCODE
+
+              Write-Host "Robocopy Exit Code: $rc"
+
+              if ($rc -gt 7)
+              {
+                  throw "Robocopy failed with exit code $rc"
+              }
+
             displayName: 'Copy Angular Files'
 
+          # Iniciar IIS nuevamente
           - powershell: |
 
               Import-Module WebAdministration
@@ -117,14 +182,14 @@ stages:
 
               if (Get-WebAppPoolState -Name $poolName -ErrorAction SilentlyContinue)
               {
-                  Restart-WebAppPool $poolName
-                  Write-Host "Application Pool restarted"
+                  Start-WebAppPool $poolName
+                  Write-Host "AppPool started"
               }
 
               if (Get-Website -Name $siteName -ErrorAction SilentlyContinue)
               {
-                  Restart-WebItem "IIS:\Sites\$siteName"
-                  Write-Host "Website restarted"
+                  Start-Website -Name $siteName
+                  Write-Host "Website started"
               }
 
-            displayName: 'Restart IIS'
+            displayName: 'Start IIS'
