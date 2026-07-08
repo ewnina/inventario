@@ -6,7 +6,7 @@
       <app-icon name="shield-check" size="sm" class="text-white" />
     </div>
     @if (showText()) {
-      <span class="ml-3 text-white font-bold text-lg whitespace-nowrap">AdminLTE 4</span>
+      <span class="ml-3 text-white font-bold text-lg whitespace-nowrap">Assets Management</span>
     }
     <!-- Toggle button -->
     <button (click)="toggleSidebar()"
@@ -71,6 +71,10 @@
                  [class.max-h-96]="isExpanded($index)">
               <div class="pl-10 py-1 space-y-1">
                 @for (child of item.children; track $index) {
+
+                  @if(child.separator) {
+                    <div class="my-2 border-t border-gray-700"></div>
+                  }
                   <a [routerLink]="child.route"
                      class="flex items-center px-3 py-2 rounded-lg text-sm text-gray-400 hover:text-white hover:bg-gray-800 transition-colors"
                      routerLinkActive="!text-white !bg-blue-600/20 border-l-2 border-blue-500">

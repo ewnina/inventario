@@ -27,14 +27,16 @@ export class SidebarComponent implements OnInit {
       label: 'UI Demo', icon: 'cube', route: '/ui-demo1'
     },
     {
-      label: 'E-Commerce', icon: 'shopping-cart',
+      label: 'Data Base', icon: 'cog',
       children: [
-        { label: 'Products', icon: 'cube', route: '/ui-demo' },
+        { separator: true,
+         label: 'Brands', icon: 'cube', route: '/brands' },
         {
-          label: 'Orders', icon: 'document-text', route: '/ecommerce/orders',
+          label: 'Models', icon: 'document-text', route: '/models',
           badge: { text: '3', color: 'bg-red-500' }
         },
-        { label: 'Invoices', icon: 'document-text', route: '/ecommerce/invoices' }
+        { separator: true, label: 'Assest Type', icon: 'document-text', route: '/assettypes' },
+        { label: 'Assest Type Attibutes', icon: 'document-text', route: '/attributes' }
       ]
     },
     {
@@ -89,7 +91,7 @@ export class SidebarComponent implements OnInit {
     }
 
     // On desktop: part of flex flow, width-based transition (no fixed)
-    const base = 'relative h-full transition-all duration-300 flex flex-col bg-gray-900 shadow-lg overflow-hidden shrink-0';
+    const base = 'sidebar-scroll relative h-full transition-all duration-300 flex flex-col bg-gray-900 shadow-lg overflow-hidden shrink-0';
     switch (state) {
       case 'open':   return `${base} w-64`;
       case 'mini':   return `${base} w-20`;

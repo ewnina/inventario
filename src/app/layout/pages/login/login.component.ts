@@ -2,10 +2,11 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../auth/auth.service';
 import { IconComponent } from '../../../shared/icon/icon.component';
+import { ToastComponent } from "@ui/index";
 
 @Component({
   selector: 'app-login',
-  imports: [IconComponent],
+  imports: [IconComponent, ToastComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="fixed inset-0 z-200 flex items-center justify-center bg-linear-to-br from-gray-950 via-gray-900 to-slate-950 px-4">
@@ -59,6 +60,8 @@ import { IconComponent } from '../../../shared/icon/icon.component';
         <p class="mt-8 text-xs text-gray-600">Secured by Active Directory &amp; Integrated Windows Authentication</p>
       </section>
     </div>
+
+    <app-toast-container />
   `
 })
 export class LoginComponent {

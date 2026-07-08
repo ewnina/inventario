@@ -23,10 +23,17 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/pages/sites/sites-list.component').then(m => m.SitesListComponent)
   },
 
-  {
-    path: 'locations',
-    loadComponent: () => import('./layout/pages/locations/locations-list.component').then(m => m.LocationsListComponent)
-  },
+    {
+      path: 'locations',
+      loadComponent: () => import('./layout/pages/locations/locations-list.component').then(m => m.LocationsListComponent)
+    },
+
+
+    {
+      path: 'attributes',
+      loadComponent: () => import('./layout/pages/asset-type-attributes/asset-type-attributes-form.component').then(m => m.AssetTypeAttributesFormComponent)
+    },
+
 
   {
     path: 'assettypes',

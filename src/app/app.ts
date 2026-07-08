@@ -6,7 +6,7 @@ import { FooterComponent } from './layout/footer/footer.component';
 import { ToastComponent } from "./ui";
 import { SidebarService } from './services/sidebar.service';
 import { filter, map } from 'rxjs';
-import { toSignal } from '@angular/core/rxjs-interop';
+
 
 @Component({
   selector: 'app-root',

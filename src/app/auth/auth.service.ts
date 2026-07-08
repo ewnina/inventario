@@ -17,6 +17,7 @@ export interface UserInfo {
 export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
+  
 
   private user = signal<UserInfo | null>(null);
   private isChecking = signal(false);
@@ -69,7 +70,11 @@ export class AuthService {
           message = 'Your Windows account is not authorized. Contact IT support.';
         } else if (err.status === 0) {
           message = 'Cannot reach the server at dompvmwebp1:6001. Check your network or VPN.';
+        } else if (err.status === 500) {
+          message = 'Backend internal server error'
         }
+
+       
         ToastService.error('Authentication Failed', message, 10000);
         this.isChecking.set(false);
       }
