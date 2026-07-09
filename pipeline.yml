@@ -109,19 +109,37 @@ stages:
               $poolName = "AngularAPP"
               $siteName = "AngularAPP"
 
-              if (Get-Website -Name $siteName -ErrorAction SilentlyContinue)
+              if ((Get-Website -Name $siteName -ErrorAction SilentlyContinue))
               {
-                  Stop-Website -Name $siteName
-                  Write-Host "Website stopped"
+                  $siteState = (Get-Website -Name $siteName).State
+
+                  if ($siteState -eq "Started")
+                  {
+                      Stop-Website -Name $siteName
+                      Write-Host "Website stopped"
+                  }
+                  else
+                  {
+                      Write-Host "Website already stopped"
+                  }
               }
 
-              if (Get-WebAppPoolState -Name $poolName -ErrorAction SilentlyContinue)
+              $pool = Get-WebAppPoolState -Name $poolName -ErrorAction SilentlyContinue
+
+              if ($pool)
               {
-                  Stop-WebAppPool $poolName
-                  Write-Host "AppPool stopped"
+                  if ($pool.Value -eq "Started")
+                  {
+                      Stop-WebAppPool -Name $poolName
+                      Write-Host "AppPool stopped"
+                  }
+                  else
+                  {
+                      Write-Host "AppPool already stopped"
+                  }
               }
 
-              Start-Sleep -Seconds 5
+              Start-Sleep -Seconds 3
 
             displayName: 'Stop IIS'
 
