@@ -32,6 +32,12 @@ export class DepartmentsService {
     return this.http.get<Department>(API_CONFIG.departments.getById(id));
   }
 
+   
+
+  getAllFlat() {
+    return firstValueFrom(this.http.get<Department[]>(API_CONFIG.departments.getAllFlat));
+  }
+
   async create(dto: CreateDepartmentDto): Promise<Department> {
     const department = await firstValueFrom(this.http.post<Department>(API_CONFIG.departments.create, dto));
     this.departments.update(list => [department, ...list]);

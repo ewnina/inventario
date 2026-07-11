@@ -54,10 +54,17 @@ export class EmployeesListComponent implements OnInit {
 
   private async loadFilters() {
     try {
-      await this.departmentsService.loadAll();
-      const sitesData = await this.sitesService.loadAllFlat();
+     
+      const departmentsData = (await this.departmentsService.getAllFlat()).map(item => ({
+        id: item.id,
+        departmentName: item.departmentName
+      }));
+      const sitesData = (await this.sitesService.loadAllFlat()).map(site => ({
+        id: site.id,
+        siteName: site.siteName
+      }));
 
-      this.departments.set(this.departmentsService.departments());
+      this.departments.set(departmentsData);
       this.sites.set(sitesData);
     } catch {
       ToastService.error('Error', 'No se pudieron cargar los filtros');

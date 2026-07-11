@@ -3,7 +3,8 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { DepartmentsService } from '@services/departments.service';
 import { ButtonActionComponent } from '@ui/button-action/button-action.component';
 import { CardComponent, CardFooterDirective } from '@ui/card/card.component';
-import { Department } from '@models';
+import { Department, ParentOrg } from '@models';
+import { ParentOrgsService } from '@services/parent-orgs.service';
 
 @Component({
   selector: 'app-departments-form',
@@ -20,10 +21,13 @@ export class DepartmentsFormComponent {
 
   private fb = inject(NonNullableFormBuilder);
   private departmentsService = inject(DepartmentsService);
+  private parentOrgsService = inject(ParentOrgsService);
 
   isEdit = computed(() => this.departmentId() !== null);
   isSaving = signal(false);
   isLoadingDepartment = signal(false);
+
+  parentOrgs = signal<ParentOrg[]>([]);
 
   form = this.fb.group({
     departmentName: ['', [Validators.required, Validators.minLength(3)]],
@@ -33,6 +37,8 @@ export class DepartmentsFormComponent {
   });
 
   constructor() {
+    this.loadParentOrgs();
+
     effect(() => {
       const id = this.departmentId();
       if (id !== null) {
@@ -41,6 +47,14 @@ export class DepartmentsFormComponent {
         this.form.reset({ departmentName: '', parentId: 0, manager: '', isActive: true });
       }
     });
+  }
+
+  private async loadParentOrgs() {
+    try {
+      this.parentOrgs.set(await this.parentOrgsService.loadAllFlat());
+    } catch {
+      // Filters failed to load, form still works
+    }
   }
 
   private async loadDepartment(id: number): Promise<void> {

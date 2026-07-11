@@ -88,5 +88,17 @@ export const routes: Routes = [
     data: { title: 'UI Demo', roles: ['admin', 'user'] },
     loadComponent: () => import('./layout/pages/ui-demo/ui-demo.component').then(m => m.UiDemoComponent)
   },
+  {
+    path: 'roles',
+    canActivate: [authGuard],
+    data: { roles: ['admin'] },
+    loadComponent: () => import('./layout/pages/roles/roles-list.component').then(m => m.RolesListComponent)
+  },
+  {
+    path: 'profiles',
+    canActivate: [authGuard],
+    data: { roles: ['admin'] },
+    loadComponent: () => import('./layout/pages/profiles/profiles-list.component').then(m => m.ProfilesListComponent)
+  },
   { path: '**', redirectTo: 'login' }
 ];

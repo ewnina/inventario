@@ -1,0 +1,34 @@
+<div class="space-y-6">
+
+  <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-800">Perfiles de Usuario</h1>
+      <p class="text-gray-500 text-sm mt-1">Administra los perfiles extendidos de cada usuario.</p>
+    </div>
+    <app-button-action label="Nuevo Perfil" variant="primary" iconLeft="plus" (buttonClick)="openCreateModal()" />
+  </div>
+
+  <app-data-table
+    [data]="displayData()"
+    [columns]="columns"
+    [showGlobalSearch]="true"
+    [actions]="{ edit: true }"
+    placeholder="Buscar perfiles..."
+    (edit)="onEditFromTable($event)">
+  </app-data-table>
+
+</div>
+
+@if (showForm()) {
+  <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+       (click)="onFormClosed(false)">
+    <div class="w-full max-h-full overflow-y-auto flex items-start justify-center"
+         (click)="$event.stopPropagation()">
+      <div class="my-4">
+        <app-profiles-form
+          [userId]="editingUserId()"
+          (closed)="onFormClosed($event)" />
+      </div>
+    </div>
+  </div>
+}

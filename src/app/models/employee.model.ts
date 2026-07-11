@@ -6,6 +6,7 @@ export interface Employee {
   jobTitle: string | null;
   departmentId: number;
   departmentName: string;
+  userId: number | null;
   siteId: number | null;
   siteName: string;
   createdAt: string;
@@ -22,6 +23,7 @@ export interface CreateEmployeeDto {
   workEmail?: string;
   jobTitle?: string;
   departmentId: number;
+  userId?: number;
   siteId?: number;
   isActive?: boolean;
 }

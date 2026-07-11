@@ -3,14 +3,16 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { EmployeesService } from '@services/employees.service';
 import { DepartmentsService } from '@services/departments.service';
 import { SitesService } from '@services/sites.service';
+import { UsersService } from '@services/users.service';
 import { ButtonActionComponent } from '@ui/button-action/button-action.component';
 import { CardComponent, CardFooterDirective } from '@ui/card/card.component';
+import { AutocompleteComponent } from '../../../ui/autocomplete/autocomplete.component';
 import { Employee } from '@models';
 
 @Component({
   selector: 'app-employee-form',
   standalone: true,
-  imports: [ReactiveFormsModule, CardComponent, CardFooterDirective, ButtonActionComponent],
+  imports: [ReactiveFormsModule, CardComponent, CardFooterDirective, ButtonActionComponent, AutocompleteComponent],
   templateUrl: './employee-form.component.html'
 })
 export class EmployeeFormComponent {
@@ -22,6 +24,7 @@ export class EmployeeFormComponent {
   private employeesService = inject(EmployeesService);
   private departmentsService = inject(DepartmentsService);
   private sitesService = inject(SitesService);
+  private usersService = inject(UsersService);
 
   isEdit = computed(() => this.employeeId() !== null);
   isSaving = signal(false);
@@ -37,9 +40,28 @@ export class EmployeeFormComponent {
     workEmail: ['', Validators.maxLength(50)],
     jobTitle: ['', Validators.maxLength(100)],
     departmentId: [0, [Validators.required, Validators.min(1)]],
+    userId: [0],
     siteId: [0],
     isActive: [true]
   });
+
+  userSearchFn = async (query: string): Promise<any[]> => {
+    await this.usersService.loadAll();
+    const users = this.usersService.users();
+    const q = query.toLowerCase();
+    return users.filter(u =>
+      (u.displayName?.toLowerCase().includes(q) ?? false) ||
+      (u.userName?.toLowerCase().includes(q) ?? false)
+    );
+  };
+
+  userDisplayFn = (item: any): string => item ? `${item.displayName} (@${item.userName})` : '';
+
+  onUserSelected(user: any): void {
+    if (user) {
+      this.form.patchValue({ userId: user.id });
+    }
+  }
 
   constructor() {
     this.loadFilterData();
@@ -88,6 +110,7 @@ export class EmployeeFormComponent {
         workEmail: employee.workEmail ?? '',
         jobTitle: employee.jobTitle ?? '',
         departmentId: employee.departmentId,
+        userId: employee.userId ?? 0,
         siteId: employee.siteId ?? 0,
         isActive: employee.isActive
       });
@@ -112,6 +135,7 @@ export class EmployeeFormComponent {
         workEmail: value.workEmail || undefined,
         jobTitle: value.jobTitle || undefined,
         departmentId: value.departmentId,
+        userId: value.userId || undefined,
         siteId: value.siteId || undefined,
         isActive: value.isActive
       };

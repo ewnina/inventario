@@ -1,7 +1,11 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, inject } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { JsonPipe } from '@angular/common';
 import { ButtonActionComponent } from '../../../ui/button-action/button-action.component';
 import { ToastService } from '../../../ui/toast/toast.service';
-import { AutocompleteComponent } from '../../..//ui/autocomplete/autocomplete.component';
+import { AutocompleteComponent } from '../../../ui/autocomplete/autocomplete.component';
+import { ParentOrgsService } from '@services/parent-orgs.service';
+import { UsersService } from '@services/users.service';
 
 interface User {
   id: number;
@@ -13,7 +17,7 @@ interface User {
 @Component({
   selector: 'app-ui-demo',
   standalone: true,
-  imports: [AutocompleteComponent, ButtonActionComponent],
+  imports: [AutocompleteComponent, ButtonActionComponent, ReactiveFormsModule, JsonPipe],
   template: `
   
     <div class="space-y-8">
@@ -28,50 +32,80 @@ interface User {
   <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
     <div class="px-6 py-4 border-b border-gray-200 bg-gray-50">
       <h2 class="text-lg font-semibold text-gray-800">AutoComplete</h2>
-      <p class="text-sm text-gray-500 mt-0.5">Search with filtering, keyboard navigation, and highlight matching.</p>
+      <p class="text-sm text-gray-500 mt-0.5">Async REST search, keyboard navigation, ControlValueAccessor, ARIA.</p>
     </div>
     <div class="p-6 space-y-6">
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Search Users</label>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Async REST — Parent Orgs</label>
           <app-autocomplete
-            [items]="users"
-            [displayFn]="displayUserFn"
-            [filterFn]="filterUserFn"
-            placeholder="Type a name, email or role..."
-            (itemSelected)="onUserSelected($event)"
-            (searchChanged)="onSearchChanged($event)" />
-          @if (selectedUser()) {
+            [searchFn]="parentOrgSearch"
+            [config]="{ searchFn: parentOrgSearch, displayFn: parentOrgDisplay, debounceMs: 300, minChars: 1 }"
+            placeholder="Search parent orgs..."
+            (itemSelected)="onParentOrgSelected($event)" />
+          @if (selectedParentOrg()) {
             <div class="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm">
-              <span class="font-medium text-blue-800">{{ selectedUser()?.name }}</span>
-              <span class="text-blue-600 ml-2">{{ selectedUser()?.email }}</span>
-              <span class="ml-2 px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full">{{ selectedUser()?.role }}</span>
+              <span class="font-medium text-blue-800">{{ selectedParentOrg()?.parentName }}</span>
+              <span class="text-blue-600 ml-2">ID: {{ selectedParentOrg()?.id }}</span>
             </div>
           }
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Search Products</label>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Async REST — Users</label>
           <app-autocomplete
-            [items]="products"
-            placeholder="Type a product name..."
-            (itemSelected)="onProductSelected($event)" />
-          @if (selectedProduct()) {
-            <div class="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-800 font-medium">
-              Selected: {{ selectedProduct() }}
+            [searchFn]="userSearch"
+            [config]="{ searchFn: userSearch, displayFn: userDisplay, debounceMs: 400, minChars: 2 }"
+            placeholder="Search users (min 2 chars)..."
+            (itemSelected)="onUserSelected($event)" />
+          @if (selectedUser()) {
+            <div class="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg text-sm">
+              <span class="font-medium text-green-800">{{ selectedUser()?.displayName }}</span>
+              <span class="text-green-600 ml-2">@{{ selectedUser()?.userName }}</span>
             </div>
           }
         </div>
       </div>
 
-      <div class="max-w-md">
-        <label class="block text-sm font-medium text-gray-700 mb-2">Simulated Async Search</label>
-        <app-autocomplete
-          [items]="fakeLoading() ? [] : products"
-          [loading]="fakeLoading()"
-          placeholder="Search with fake loading..."
-          noResultsMessage="No products match your search" />
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Reactive Forms (CVA)</label>
+          <app-autocomplete
+            [formControl]="autocompleteControl"
+            [searchFn]="parentOrgSearch"
+            placeholder="Select parent org..." />
+          <div class="mt-2 text-xs text-gray-500">
+            Form value: <code class="text-blue-600">{{ autocompleteControl.value | json }}</code>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Disabled State</label>
+          <app-autocomplete
+            [searchFn]="parentOrgSearch"
+            placeholder="Disabled autocomplete..."
+            [disabled]="true" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">No Results</label>
+          <app-autocomplete
+            [searchFn]="emptySearch"
+            placeholder="This always returns empty..."
+            noResultsMessage="Nothing found for your query" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Min Chars & Slow Network</label>
+          <app-autocomplete
+            [searchFn]="slowSearch"
+            [config]="slowSearchConfig"
+            placeholder="Type 3+ chars to search..."
+            noResultsMessage="No matches" />
+        </div>
       </div>
     </div>
   </section>
@@ -218,57 +252,82 @@ export class UiDemoComponent {
   isDeleting = signal(false);
   isLoadingData = signal(false);
 
-  users: User[] = [
-    { id: 1, name: 'Alexander Pierce',  email: 'alexander@example.com',  role: 'Admin' },
-    { id: 2, name: 'Maria Garcia',      email: 'maria@example.com',      role: 'Editor' },
-    { id: 3, name: 'John Smith',        email: 'john@example.com',        role: 'Viewer' },
-    { id: 4, name: 'Emily Chen',        email: 'emily@example.com',       role: 'Editor' },
-    { id: 5, name: 'Robert Wilson',     email: 'robert@example.com',      role: 'Admin' },
-    { id: 6, name: 'Sarah Johnson',     email: 'sarah@example.com',       role: 'Viewer' },
-    { id: 7, name: 'David Brown',       email: 'david@example.com',       role: 'Editor' },
-    { id: 8, name: 'Lisa Anderson',     email: 'lisa@example.com',        role: 'Viewer' }
-  ];
+  private parentOrgsService = inject(ParentOrgsService);
+  private usersService = inject(UsersService);
 
-  products = [
-    'Wireless Headphones Pro',
-    'Smart Watch Ultra',
-    'Laptop Stand Adjustable',
-    'Mechanical Keyboard RGB',
-    'USB-C Hub 7-in-1',
-    'Webcam 4K Ultra HD',
-    'Wireless Mouse Ergonomic',
-    'Monitor Light Bar'
-  ];
+  selectedParentOrg = signal<any | null>(null);
+  selectedUser = signal<any | null>(null);
 
-  selectedUser = signal<User | null>(null);
-  selectedProduct = signal<string | null>(null);
-  fakeLoading = signal(false);
+  autocompleteControl = new FormControl(null);
 
-  displayUserFn = (user: User) => `${user.name} (${user.role})`;
+  // ── Real async search fns ──────────────────────────
 
-  filterUserFn= (user: User, query: string) => {
+  parentOrgSearch = (query: string): Promise<any[]> => {
+    return this.parentOrgsService.loadAllFlat().then(orgs =>
+      orgs.filter(o => o.parentName.toLowerCase().includes(query.toLowerCase()))
+    );
+  };
+
+  parentOrgDisplay = (item: any): string => item?.parentName ?? '';
+
+  userSearch = async (query: string): Promise<any[]> => {
+    await this.usersService.loadAll();
+    const users = this.usersService.users();
     const q = query.toLowerCase();
-    return user.name.toLowerCase().includes(q) ||
-           user.email.toLowerCase().includes(q) ||
-           user.role.toLowerCase().includes(q);
+    return users.filter(u =>
+      (u.displayName?.toLowerCase().includes(q) ?? false) ||
+      (u.userName?.toLowerCase().includes(q) ?? false) ||
+      (u.email?.toLowerCase().includes(q) ?? false)
+    );
+  };
+
+  userDisplay = (item: any): string => item?.displayName ?? '';
+
+  // ── Demo / testing fns ─────────────────────────────
+
+  emptySearch = (_query: string): Promise<any[]> => {
+    return new Promise(resolve => setTimeout(() => resolve([]), 500));
+  };
+
+  slowSearch = (query: string): Promise<any[]> => {
+    const products = [
+      { name: 'Wireless Headphones Pro' },
+      { name: 'Smart Watch Ultra' },
+      { name: 'Laptop Stand Adjustable' },
+      { name: 'Mechanical Keyboard RGB' },
+      { name: 'USB-C Hub 7-in-1' },
+      { name: 'Webcam 4K Ultra HD' },
+      { name: 'Wireless Mouse Ergonomic' },
+      { name: 'Monitor Light Bar' }
+    ];
+    const q = query.toLowerCase();
+    return new Promise(resolve =>
+      setTimeout(() => {
+        resolve(products.filter(p => p.name.toLowerCase().includes(q)));
+      }, 1200)
+    );
+  };
+
+  slowSearchConfig = {
+    searchFn: this.slowSearch,
+    displayFn: (x: any) => x.name,
+    minChars: 3
+  };
+
+  // ── Handlers ───────────────────────────────────────
+
+  onParentOrgSelected(org: any): void {
+    this.selectedParentOrg.set(org);
+    if (org) {
+      ToastService.info('Selected', `${org.parentName} (ID: ${org.id})`, 3000);
+    }
   }
 
-  onUserSelected(user: User | null): void {
+  onUserSelected(user: any): void {
     this.selectedUser.set(user);
     if (user) {
-      ToastService.info('User Selected', `You selected ${user.name} (${user.role})`, 3000);
+      ToastService.success('User Found', `${user.displayName} (@${user.userName})`, 3000);
     }
-  }
-
-  onProductSelected(product: string | null): void {
-    this.selectedProduct.set(product);
-    if (product) {
-      ToastService.success('Product Found', product, 3000);
-    }
-  }
-
-  onSearchChanged(query: string): void {
-    console.log('Search query:', query);
   }
 
   async handleSave(): Promise<void> {
@@ -287,10 +346,8 @@ export class UiDemoComponent {
 
   async handleLoad(): Promise<void> {
     this.isLoadingData.set(true);
-    this.fakeLoading.set(true);
     await this.delay(2500);
     this.isLoadingData.set(false);
-    this.fakeLoading.set(false);
     ToastService.warning('Warning', 'Data loaded with some warnings.');
   }
 

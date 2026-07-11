@@ -1,15 +1,17 @@
 export interface User {
   id: number;
-  windowsUsername: string;
+  userName: string;
   displayName: string;
   email: string | null;
   isActive: boolean;
-  createdAt: string; // ISO string desde la API
-  updatedAt: string;
+  createdAt: string;
+  createdBy: string;
+  updatedAt: string | null;
+  updatedBy: string | null;
 }
 
 export interface CreateUserDto {
-  windowsUsername: string;
+  userName: string;
   displayName: string;
   email?: string;
   isActive?: boolean;

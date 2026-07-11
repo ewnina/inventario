@@ -1,11 +1,10 @@
-import { Component, Input, Output, EventEmitter, inject, OnInit, signal, input, computed } from '@angular/core';
+import { Component, Output, EventEmitter, inject, OnInit, signal, input, computed } from '@angular/core';
 import { ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
-
 
 import { ToastService } from '../../../ui/toast/toast.service';
 import { CardComponent, CardFooterDirective } from '@ui/card/card.component';
 import { UsersService } from '@services/users.service';
-import { CreateUserDto, UpdateUserDto, User } from '../../../models/user.model';
+import { CreateUserDto, UpdateUserDto } from '@models';
 import { ButtonActionComponent } from '@ui/button-action/button-action.component';
 
 
@@ -30,25 +29,23 @@ export class UsersFormComponent implements OnInit {
   isLoadingUser = signal(false);
 
   form = this.fb.group({
-    windowsUsername: ['', [Validators.required, Validators.minLength(3)]],
-    displayName: ['', [Validators.required, Validators.minLength(3)]],
-    email: [''],
+    userName: ['', [Validators.required, Validators.maxLength(40)]],
+    displayName: ['', [Validators.required, Validators.maxLength(50)]],
+    email: ['', Validators.maxLength(50)],
     isActive: [true]
   });
 
- async ngOnInit() {
+  async ngOnInit() {
     if (this.isEdit()) {
       this.isLoadingUser.set(true);
       try {
         const user = await this.usersService.loadById(this.userId()!);
         this.form.patchValue({
-          windowsUsername: user.windowsUsername,
+          userName: user.userName,
           displayName: user.displayName,
           email: user.email || '',
           isActive: user.isActive
         });
-        // In Windows Auth environments, username is usually read-only on edit
-        this.form.controls.windowsUsername.disable();
       } catch (err) {
         ToastService.error('Error', 'No se pudo cargar el usuario');
         this.closed.emit(false);
@@ -56,15 +53,14 @@ export class UsersFormComponent implements OnInit {
         this.isLoadingUser.set(false);
       }
     }
-
   }
 
   // TIER 2: MAPPING LAYER
   private mapToDto(formValue: any): CreateUserDto | UpdateUserDto {
     return {
-      windowsUsername: formValue.windowsUsername.trim(),
+      userName: formValue.userName.trim(),
       displayName: formValue.displayName.trim(),
-      email: formValue.email.trim() || undefined, // Convert empty string to undefined
+      email: formValue.email.trim() || undefined,
       isActive: formValue.isActive
     };
   }

@@ -24,11 +24,13 @@ export class UsersListComponent implements OnInit {
 
   // Table config
   columns: TableColumn<User>[] = [
-    { key: 'windowsUsername', label: 'Username', sortable: true, filterable: true },
+    { key: 'userName', label: 'Usuario', sortable: true, filterable: true },
     { key: 'displayName', label: 'Nombre Completo', sortable: true, filterable: true },
     { key: 'email', label: 'Email', sortable: true, filterable: true },
-    { key: 'isActive', label: 'Estado', sortable: true, filterable: true },
-    { key: 'createdAt', label: 'Creado', sortable: true, filterable: false }
+    { key: 'isActive', label: 'Estado', sortable: true },
+    { key: 'createdBy', label: 'Creado por', sortable: true },
+    { key: 'updatedBy', label: 'Modificado por', sortable: true },
+    { key: 'createdAt', label: 'Fecha Creación', sortable: true }
   ];
 
   // Transform data for display (e.g., boolean to text, date formatting)
@@ -87,8 +89,7 @@ export class UsersListComponent implements OnInit {
   }
 
   onRowClick(row: any): void {
-    // Find the original user ID to pass to the edit modal
-    const originalUser = this.usersService.users().find(u => u.windowsUsername === row.windowsUsername);
+    const originalUser = this.usersService.users().find(u => u.userName === row.userName);
     if (originalUser) {
       this.openEditModal(originalUser.id);
     }

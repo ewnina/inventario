@@ -45,6 +45,8 @@ export class SidebarComponent implements OnInit {
     { label: 'ADMINISTRATION', isHeader: true },
     { label: 'Employees', icon: 'briefcase', route: '/employees' },
     { label: 'Users', icon: 'users', route: '/users' },
+    { label: 'Roles', icon: 'shield-check', route: '/roles' },
+    { label: 'Profiles', icon: 'identification', route: '/profiles' },
     { label: 'DEVELOPMENT', isHeader: true },
     { label: 'UI Demo', icon: 'beaker', route: '/ui-demo' }
   ];

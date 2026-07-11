@@ -62,6 +62,7 @@ export const API_CONFIG = {
   },
   departments: {
     getAll: `${environment.apiBaseUrl}/departments`,
+    getAllFlat: `${environment.apiBaseUrl}/departments/all`,
     create: `${environment.apiBaseUrl}/departments`,
     getById: (id: number | string) => `${environment.apiBaseUrl}/departments/${id}`,
     update: (id: number | string) => `${environment.apiBaseUrl}/departments/${id}`,
@@ -112,7 +113,20 @@ export const API_CONFIG = {
     update: (id: number | string) => `${environment.apiBaseUrl}/employees/${id}`,
     deactivate: (id: number | string) => `${environment.apiBaseUrl}/employees/${id}/deactivate`,
     delete: (id: number | string) => `${environment.apiBaseUrl}/employees/${id}`
+  },
+  roles: {
+    getAll: `${environment.apiBaseUrl}/roles`,
+    create: `${environment.apiBaseUrl}/roles`,
+    getById: (id: number | string) => `${environment.apiBaseUrl}/roles/${id}`,
+    update: (id: number | string) => `${environment.apiBaseUrl}/roles/${id}`,
+    deactivate: (id: number | string) => `${environment.apiBaseUrl}/roles/${id}/deactivate`,
+    delete: (id: number | string) => `${environment.apiBaseUrl}/roles/${id}`
+  },
+  profiles: {
+    getAll: `${environment.apiBaseUrl}/profiles`,
+    getById: (userId: number | string) => `${environment.apiBaseUrl}/profiles/${userId}`,
+    create: `${environment.apiBaseUrl}/profiles`,
+    update: (userId: number | string) => `${environment.apiBaseUrl}/profiles/${userId}`,
+    delete: (userId: number | string) => `${environment.apiBaseUrl}/profiles/${userId}`
   }
-
-
 };

@@ -1,6 +1,6 @@
 export * from './pagination.model';
 export * from './department.model';
-export * from './user.model';   
+export * from './user.model';
 export * from './menu-item.model'
 export * from './model.model'
 export * from './brand.model'
@@ -12,3 +12,5 @@ export * from './vendor.model'
 export * from './asset-type-attribute.model'
 export * from './asset-inventory.model'
 export * from './employee.model'
+export * from './role.model'
+export * from './profile.model'
