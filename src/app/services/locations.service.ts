@@ -45,6 +45,10 @@ export class LocationsService {
     }
   }
 
+    async loadAllFlat(): Promise<Location[]> {
+      return firstValueFrom(this.http.get<Location[]>(API_CONFIG.locations.getAllFlat));
+    }
+
   getById(id: number) {
     return this.http.get<Location>(API_CONFIG.locations.getById(id));
   }

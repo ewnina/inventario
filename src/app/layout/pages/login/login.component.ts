@@ -22,7 +22,7 @@ import { ToastComponent } from "@ui/index";
           </div>
         </div>
 
-        <h1 id="login-title" class="text-3xl font-bold tracking-tight text-white">AdminLTE 4</h1>
+        <h1 id="login-title" class="text-3xl font-bold tracking-tight text-white">Assets Management Portal</h1>
         <p class="mt-2 text-sm leading-relaxed text-gray-400">Enterprise Management Portal</p>
 
         <div class="my-8 flex items-center gap-4">

@@ -3,21 +3,17 @@
 } @else {
   <div class="flex h-screen bg-gray-100 overflow-hidden">
     <app-sidebar />
-        <!-- Main content wrapper -->
-    <div class="w-full transition-all duration-300 min-h-screen flex flex-col">
 
-
+    <div class="flex-1 min-h-screen flex flex-col transition-all duration-300">
       <app-navbar />
-      <main class="flex-1 overflow-y-auto p-6">
+      <main class="flex-1 overflow-y-auto p-4 sm:p-6">
         <router-outlet />
       </main>
       <app-footer />
     </div>
 
     <app-toast-container />
+    <app-session-expired-modal />
   </div>
 }
-
-
-
 

@@ -1,0 +1,127 @@
+<div class="space-y-6">
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-800">Gestión de Empleados</h1>
+      <p class="text-gray-500 text-sm mt-1">Administra los empleados registrados en el sistema.</p>
+    </div>
+    <app-button-action label="Nuevo Empleado" variant="primary" iconLeft="plus" (buttonClick)="openCreateModal()" />
+  </div>
+
+  <!-- Filters -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+
+      <!-- Search -->
+      <div class="relative flex-1 w-full sm:w-auto">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input type="text"
+               placeholder="Buscar por nombre, usuario..."
+               [value]="searchQuery()"
+               (input)="onSearchChange($event)"
+               class="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+      </div>
+
+      <!-- Department filter -->
+      <div class="w-full sm:w-48">
+        <select [value]="filterDepartmentId() ?? ''"
+                (change)="onDepartmentFilterChange($event)"
+                class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+          <option value="">Todos los departamentos</option>
+          @for (dept of departments(); track dept.id) {
+            <option [value]="dept.id">{{ dept.departmentName }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Site filter -->
+      <div class="w-full sm:w-48">
+        <select [value]="filterSiteId() ?? ''"
+                (change)="onSiteFilterChange($event)"
+                class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+          <option value="">Todos los sitios</option>
+          @for (site of sites(); track site.id) {
+            <option [value]="site.id">{{ site.siteName }}</option>
+          }
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Table -->
+  <app-data-table
+    [data]="displayData()"
+    [columns]="columns"
+    [showGlobalSearch]="false"
+    [actions]="{ edit: true, deactivate: true }"
+    (edit)="onEditFromTable($event)"
+    (deactivate)="onDeactivateFromTable($event)">
+  </app-data-table>
+
+  <!-- Pagination -->
+  @if (meta) {
+    <app-pagination
+      [currentPage]="meta.page"
+      [totalItems]="meta.total"
+      [pageSize]="meta.limit"
+      (pageChange)="onPageChange($event)">
+    </app-pagination>
+  }
+
+</div>
+
+<!-- Form Modal -->
+@if (showForm()) {
+  <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+       (click)="onFormClosed(false)">
+    <div class="w-full max-h-full overflow-y-auto flex items-start justify-center"
+         (click)="$event.stopPropagation()">
+      <div class="my-4">
+        <app-employee-form
+          [employeeId]="editingEmployeeId()"
+          (closed)="onFormClosed($event)" />
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Confirm Deactivate Dialog -->
+@if (showConfirmDialog()) {
+  <div class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+       (click)="cancelDeactivate()">
+    <div class="w-full max-w-md bg-white rounded-xl shadow-xl p-6"
+         (click)="$event.stopPropagation()">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="flex items-center justify-center w-10 h-10 rounded-full bg-red-100">
+          <svg class="w-5 h-5 text-red-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-lg font-semibold text-gray-800">Desactivar Empleado</h3>
+          <p class="text-sm text-gray-500">Esta acción puede revertirse después.</p>
+        </div>
+      </div>
+
+      <p class="text-gray-600 mb-6">
+        ¿Estás seguro de que deseas desactivar al empleado
+        <strong>{{ employeeToDeactivate()?.fullName }}</strong>?
+      </p>
+
+      <div class="flex items-center justify-end gap-3">
+        <button (click)="cancelDeactivate()"
+                class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-lg hover:bg-gray-200 transition-colors">
+          Cancelar
+        </button>
+        <button (click)="confirmDeactivate()"
+                class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors">
+          Desactivar
+        </button>
+      </div>
+    </div>
+  </div>
+}

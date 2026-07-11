@@ -16,49 +16,37 @@ export class SidebarComponent implements OnInit {
   
   menuItems: MenuItem[] = [
     { label: 'MAIN NAVIGATION', isHeader: true },
+    { label: 'Dashboard', icon: 'home', route: '/' },
     {
-      label: 'Dashboard', icon: 'home', route: '/'
-    },
-    {
-      label: 'Users', icon: 'users', route: '/users',
-      badge: { text: '6', color: 'bg-blue-500' }
-    },
-    {
-      label: 'UI Demo', icon: 'cube', route: '/ui-demo1'
-    },
-    {
-      label: 'Data Base', icon: 'cog',
+      label: 'Assets', icon: 'cube',
       children: [
-        { separator: true,
-         label: 'Brands', icon: 'cube', route: '/brands' },
-        {
-          label: 'Models', icon: 'document-text', route: '/models',
-          badge: { text: '3', color: 'bg-red-500' }
-        },
-        { separator: true, label: 'Assest Type', icon: 'document-text', route: '/assettypes' },
-        { label: 'Assest Type Attibutes', icon: 'document-text', route: '/attributes' }
+        { label: 'Asset Types', icon: 'document-text', route: '/assettypes' },
+        { label: 'Type Attributes', icon: 'document-text', route: '/attributes' },
+        { label: 'Inventory', icon: 'clipboard-document-list', route: '/inventory' },
+        { label: 'Models', icon: 'document-duplicate', route: '/models' }
       ]
     },
     {
-      label: 'Mailbox', icon: 'envelope', route: '/mailbox',
-      badge: { text: '12', color: 'bg-yellow-500' }
+      label: 'Organization', icon: 'building-office',
+      children: [
+        { label: 'Sites', icon: 'map-pin', route: '/sites' },
+        { label: 'Locations', icon: 'map', route: '/locations' },
+        { label: 'Departments', icon: 'user-group', route: '/departments' },
+        { label: 'Parent Orgs', icon: 'academic-cap', route: '/parentorgs' }
+      ]
     },
     {
-      label: 'Pages', icon: 'document-text', route: '/pages'
+      label: 'Catalogs', icon: 'library',
+      children: [
+        { label: 'Brands', icon: 'tag', route: '/brands' },
+        { label: 'Vendors', icon: 'truck', route: '/vendors' }
+      ]
     },
-    { label: 'LABELS', isHeader: true },
-    {
-      label: 'Important', icon: 'circle', route: '/labels/important',
-      badge: { text: '', color: 'bg-red-500' }
-    },
-    {
-      label: 'Warning', icon: 'circle', route: '/labels/warning',
-      badge: { text: '', color: 'bg-yellow-500' }
-    },
-    {
-      label: 'Information', icon: 'circle', route: '/labels/information',
-      badge: { text: '', color: 'bg-blue-500' }
-    }
+    { label: 'ADMINISTRATION', isHeader: true },
+    { label: 'Employees', icon: 'briefcase', route: '/employees' },
+    { label: 'Users', icon: 'users', route: '/users' },
+    { label: 'DEVELOPMENT', isHeader: true },
+    { label: 'UI Demo', icon: 'beaker', route: '/ui-demo' }
   ];
 
 
@@ -85,12 +73,10 @@ export class SidebarComponent implements OnInit {
     const mobile = this.sidebarService.isMobile$();
 
     if (mobile) {
-      // On mobile: fixed overlay, slides in/out
       const base = 'fixed top-0 left-0 h-full z-50 transition-all duration-300 flex flex-col bg-gray-900 shadow-lg w-64';
       return state === 'open' ? `${base} translate-x-0` : `${base} -translate-x-full`;
     }
 
-    // On desktop: part of flex flow, width-based transition (no fixed)
     const base = 'sidebar-scroll relative h-full transition-all duration-300 flex flex-col bg-gray-900 shadow-lg overflow-hidden shrink-0';
     switch (state) {
       case 'open':   return `${base} w-64`;
@@ -100,7 +86,8 @@ export class SidebarComponent implements OnInit {
   });
 
   isMini = computed(() => !this.sidebarService.isMobile$() && this.sidebarService.state$() === 'mini');
-  showText = computed(() => !this.isMini());
+  showText = computed(() => !this.isMini() && this.sidebarService.state$() !== 'closed');
+  showOverlay = computed(() => this.sidebarService.isMobile$() && this.sidebarService.state$() === 'open');
 
   toggleExpand(index: number): void {
     const current = new Set(this.expandedItems());

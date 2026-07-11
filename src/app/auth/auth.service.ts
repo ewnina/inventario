@@ -4,7 +4,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { ToastService } from '../ui/toast/toast.service';
 import { API_CONFIG } from '../config/api.config';
-import { authInterceptor } from './auth.interceptor';
+import { SessionMonitorService } from '@services/session-monitor.service';
 
 export interface UserInfo {
   id: string;
@@ -17,7 +17,7 @@ export interface UserInfo {
 export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
-  
+  private sessionMonitor = inject(SessionMonitorService);
 
   private user = signal<UserInfo | null>(null);
   private isChecking = signal(false);
@@ -42,11 +42,12 @@ export class AuthService {
     }).subscribe({
       next: (user) => {
         this.user.set(user);
-        this.isChecking.set(false); // Guard wakes up and sees user is valid
+        this.isChecking.set(false);
+        this.sessionMonitor.start();
       },
       error: () => {
         this.user.set(null);
-        this.isChecking.set(false); // Guard wakes up and sees user is null, redirects to /login
+        this.isChecking.set(false);
       }
     });
   }
@@ -57,9 +58,8 @@ export class AuthService {
    * Then we call GET /auth/me to fetch the user info from that cookie.
    */
   autoLogin(): void {
-    this.http.post(API_CONFIG.auth.login, null, {
-      withCredentials: true
-    }).subscribe({
+    this.isChecking.set(true);
+    this.http.post(API_CONFIG.auth.login, null, {}).subscribe({
       next: () => {
         // Login succeeded, cookie is set. Now fetch user info.
         this.fetchUserInfo();
@@ -93,6 +93,7 @@ export class AuthService {
         ToastService.success('Welcome', `Logged in as ${userData.displayName}`);
         this.router.navigate(['/']);
         this.isChecking.set(false);
+        this.sessionMonitor.reset();
       },
       error: () => {
         ToastService.error('Error', 'Login succeeded but could not fetch user info.', 8000);
@@ -106,40 +107,24 @@ export class AuthService {
    * Logout: clear local state. 
    * Optionally call a backend logout endpoint to clear the cookie.
    */
- logout(): void {
+  logout(): void {
+    this.sessionMonitor.stop();
 
-
-  this.http
-    .post(API_CONFIG.auth.logout,{})
-    .subscribe({
-      next: () => {
-
-        this.user.set(null);
-
-        ToastService.success(
-          'Logout',
-          'Session closed successfully'
-        );
-
-        this.router.navigate(['/login']);
-      },
-
-      error: () => {
-
-        // Aunque falle el backend,
-        // limpiamos el estado local
-
-        this.user.set(null);
-
-        this.router.navigate(['/login']);
-
-        ToastService.warning(
-          'Logout',
-          'Local session cleared'
-        );
-      }
-    });
-}
+    this.http
+      .post(API_CONFIG.auth.logout,{})
+      .subscribe({
+        next: () => {
+          this.user.set(null);
+          ToastService.success('Logout', 'Session closed successfully');
+          this.router.navigate(['/login']);
+        },
+        error: () => {
+          this.user.set(null);
+          this.router.navigate(['/login']);
+          ToastService.warning('Logout', 'Local session cleared');
+        }
+      });
+  }
   getUserName(): string {
     return this.user()?.username || 'User';
   }

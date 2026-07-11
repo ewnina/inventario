@@ -26,6 +26,7 @@ export const API_CONFIG = {
   },
   models: {
     getAll: `${environment.apiBaseUrl}/models`,
+    getAllFlat: `${environment.apiBaseUrl}/models/all`, 
     create: `${environment.apiBaseUrl}/models`,
     getById: (id: number | string) => `${environment.apiBaseUrl}/models/${id}`,
     update: (id: number | string) => `${environment.apiBaseUrl}/models/${id}`,
@@ -43,6 +44,7 @@ export const API_CONFIG = {
   },
   locations: {
     getAll: `${environment.apiBaseUrl}/locations`,
+    getAllFlat: `${environment.apiBaseUrl}/locations/all`,
     create: `${environment.apiBaseUrl}/locations`,
     getById: (id: number | string) => `${environment.apiBaseUrl}/locations/${id}`,
     update: (id: number | string) => `${environment.apiBaseUrl}/locations/${id}`,
@@ -92,5 +94,25 @@ export const API_CONFIG = {
     update: (id: number | string) => `${environment.apiBaseUrl}/asset-type-attributes/${id}`,
     deactivate: (id: number | string) => `${environment.apiBaseUrl}/asset-type-attributes/${id}/deactivate`,
     delete: (id: number | string) => `${environment.apiBaseUrl}/asset-type-attributes/${id}`
+  },
+  assetInventory: {
+  getAll: `${environment.apiBaseUrl}/asset-inventory`,
+  create: `${environment.apiBaseUrl}/asset-inventory`,
+  getById: (id: number | string) => `${environment.apiBaseUrl}/asset-inventory/${id}`,
+  update: (id: number | string) => `${environment.apiBaseUrl}/asset-inventory/${id}`,
+  adjust: (id: number | string) => `${environment.apiBaseUrl}/asset-inventory/${id}/adjust`,
+  delete: (id: number | string) => `${environment.apiBaseUrl}/asset-inventory/${id}`,
+  deactivate: (id: number | string) => `${environment.apiBaseUrl}/asset-inventory/${id}/deactivate`
+},
+  employees: {
+    getAll: `${environment.apiBaseUrl}/employees`,
+    getAllFlat: `${environment.apiBaseUrl}/employees/all`,
+    create: `${environment.apiBaseUrl}/employees`,
+    getById: (id: number | string) => `${environment.apiBaseUrl}/employees/${id}`,
+    update: (id: number | string) => `${environment.apiBaseUrl}/employees/${id}`,
+    deactivate: (id: number | string) => `${environment.apiBaseUrl}/employees/${id}/deactivate`,
+    delete: (id: number | string) => `${environment.apiBaseUrl}/employees/${id}`
   }
+
+
 };

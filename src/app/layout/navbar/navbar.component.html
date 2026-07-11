@@ -5,13 +5,13 @@
     <!-- Left side -->
     <div class="flex items-center gap-3">
 
-      <!-- Sidebar toggle (mobile) -->
+      <!-- Sidebar toggle (always visible) -->
       <button (click)="toggleSidebar()"
         class="p-2 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors">
         <app-icon name="menu" />
       </button>
 
-      <!-- Breadcrumb -->
+      <!-- Breadcrumb - hidden on mobile -->
       <nav class="hidden sm:flex items-center gap-2 text-sm">
         <a href="#" class="text-gray-500 hover:text-gray-700 transition-colors">Home</a>
         <span class="text-gray-400">/</span>
@@ -38,9 +38,6 @@
         </div>
       </div>
 
-
-
-
       <!-- User profile dropdown -->
       <div class="relative">
         <button (click)="toggleUserMenu($event)"
@@ -48,7 +45,6 @@
           <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
             <span class="text-white text-xs font-bold">{{ userInitials() }}</span>
           </div>
-          <!-- UPDATED: Use displayName -->
           <span class="hidden md:block text-sm font-medium text-gray-700">{{ user()?.displayName || 'User' }}</span>
           <app-icon name="chevron-down" size="xs" class="hidden md:block text-gray-400" />
         </button>
@@ -59,11 +55,9 @@
 
           <!-- User info header -->
           <div class="px-4 py-3 bg-gray-50 border-b border-gray-200">
-            <!-- UPDATED: displayName and username -->
             <p class="text-sm font-semibold text-gray-800">{{ user()?.displayName || 'User' }}</p>
             <p class="text-xs text-gray-500 mt-0.5">@{{ user()?.username || '' }}</p>
 
-            <!-- UPDATED: Show roles as badges -->
             @if (user()?.roles && user()!.roles.length > 0) {
             <div class="flex flex-wrap gap-1 mt-2">
               @for (role of user()!.roles; track role) {
@@ -109,7 +103,7 @@
     </div>
   </div>
 
-   <!-- Mobile search bar -->
+  <!-- Mobile search bar -->
   @if (showMobileSearch()) {
     <div class="px-4 pb-3 sm:hidden">
       <div class="relative">

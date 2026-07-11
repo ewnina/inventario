@@ -42,8 +42,20 @@ export const routes: Routes = [
 
   
   {
+    path: 'inventory',
+    loadComponent: () => import('./layout/pages/asset-inventory/asset-inventory-list.component').then(m => m.AssetInventoryListComponent)
+  },
+
+  
+  {
     path: 'vendors',
     loadComponent: () => import('./layout/pages/vendors/vendors-list.component').then(m => m.VendorsListComponent)
+  },
+
+  {
+    path: 'employees',
+    canActivate: [authGuard],
+    loadComponent: () => import('./layout/pages/employees/employees-list.component').then(m => m.EmployeesListComponent)
   },
 
    {

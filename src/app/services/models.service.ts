@@ -43,6 +43,10 @@ export class ModelsService {
     }
   }
 
+  async loadAllFlat(): Promise<Model[]> {
+    return firstValueFrom(this.http.get<Model[]>(API_CONFIG.models.getAllFlat));
+  }
+      
   getById(id: number) {
     return this.http.get<Model>(API_CONFIG.models.getById(id));
   }
